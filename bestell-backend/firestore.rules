@@ -1,0 +1,10 @@
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{database}/documents {
+  match /testOrders/{id} {
+   allow get: if request.auth != null && (request.auth.token.staff == true || resource.data.uid == request.auth.uid);
+   allow list: if request.auth != null && request.auth.token.staff == true;
+   allow write: if false;
+  }
+ }
+}
