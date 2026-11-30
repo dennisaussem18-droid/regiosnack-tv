@@ -1,0 +1,260 @@
+[
+  {
+    "id": "hamburger",
+    "name": "Hamburger",
+    "category": "burger",
+    "price": 750
+  },
+  {
+    "id": "cheeseburger",
+    "name": "Cheeseburger",
+    "category": "burger",
+    "price": 850
+  },
+  {
+    "id": "roesti-burger",
+    "name": "Regio Rösti Burger",
+    "category": "burger",
+    "price": 950
+  },
+  {
+    "id": "hamburger-menue",
+    "name": "Hamburger-Menü",
+    "category": "burger",
+    "price": 1200
+  },
+  {
+    "id": "cheeseburger-menue",
+    "name": "Cheeseburger-Menü",
+    "category": "burger",
+    "price": 1300
+  },
+  {
+    "id": "roesti-menue",
+    "name": "Rösti-Menü",
+    "category": "burger",
+    "price": 1400
+  },
+  {
+    "id": "bratwurst",
+    "name": "Bratwurst",
+    "category": "pommes",
+    "price": 450
+  },
+  {
+    "id": "bratwurst-pommes",
+    "name": "Bratwurst + Pommes",
+    "category": "pommes",
+    "price": 900
+  },
+  {
+    "id": "pommes-klein",
+    "name": "Pommes klein",
+    "category": "pommes",
+    "price": 400
+  },
+  {
+    "id": "pommes-gross",
+    "name": "Pommes groß",
+    "category": "pommes",
+    "price": 500
+  },
+  {
+    "id": "pommes-spezial",
+    "name": "Pommes Spezial",
+    "category": "pommes",
+    "price": 650
+  },
+  {
+    "id": "broetchen-kaese",
+    "name": "Käsebrötchen",
+    "category": "broetchen",
+    "price": 350
+  },
+  {
+    "id": "broetchen-schinken",
+    "name": "Schinkenbrötchen",
+    "category": "broetchen",
+    "price": 350
+  },
+  {
+    "id": "broetchen-salami",
+    "name": "Salamibrötchen",
+    "category": "broetchen",
+    "price": 350
+  },
+  {
+    "id": "broetchen-pute",
+    "name": "Putenbrötchen",
+    "category": "broetchen",
+    "price": 350
+  },
+  {
+    "id": "broetchen-spiegelei",
+    "name": "Spiegeleibrötchen",
+    "category": "broetchen",
+    "price": 400
+  },
+  {
+    "id": "broetchen-chicken",
+    "name": "Crunchy-Chicken-Brötchen",
+    "category": "broetchen",
+    "price": 450
+  },
+  {
+    "id": "crepe-natur",
+    "name": "Crêpe Natur",
+    "category": "crepes",
+    "price": 350
+  },
+  {
+    "id": "crepe-zimt-zucker",
+    "name": "Crêpe Zimt & Zucker",
+    "category": "crepes",
+    "price": 400
+  },
+  {
+    "id": "crepe-nutella",
+    "name": "Crêpe Nutella",
+    "category": "crepes",
+    "price": 450
+  },
+  {
+    "id": "crepe-kaese-schinken",
+    "name": "Crêpe Käse & Schinken",
+    "category": "crepes",
+    "price": 500
+  },
+  {
+    "id": "kaffee",
+    "name": "Kaffee",
+    "category": "heiss",
+    "price": 280
+  },
+  {
+    "id": "cappuccino",
+    "name": "Cappuccino",
+    "category": "heiss",
+    "price": 320
+  },
+  {
+    "id": "milchkaffee",
+    "name": "Milchkaffee",
+    "category": "heiss",
+    "price": 320
+  },
+  {
+    "id": "latte-macchiato",
+    "name": "Latte Macchiato",
+    "category": "heiss",
+    "price": 350
+  },
+  {
+    "id": "espresso",
+    "name": "Espresso",
+    "category": "heiss",
+    "price": 250
+  },
+  {
+    "id": "espresso-doppelt",
+    "name": "Doppelter Espresso",
+    "category": "heiss",
+    "price": 350
+  },
+  {
+    "id": "kakao",
+    "name": "Kakao",
+    "category": "heiss",
+    "price": 280
+  },
+  {
+    "id": "fruechtetee",
+    "name": "Früchtetee",
+    "category": "heiss",
+    "price": 200
+  },
+  {
+    "id": "minztee",
+    "name": "Minztee",
+    "category": "heiss",
+    "price": 200
+  },
+  {
+    "id": "kamillentee",
+    "name": "Kamillentee",
+    "category": "heiss",
+    "price": 200
+  },
+  {
+    "id": "cola",
+    "name": "Cola",
+    "category": "kalt",
+    "price": 250
+  },
+  {
+    "id": "cola-zero-05",
+    "name": "Cola Zero 0,5 l",
+    "category": "kalt",
+    "price": 250
+  },
+  {
+    "id": "fanta",
+    "name": "Fanta",
+    "category": "kalt",
+    "price": 250
+  },
+  {
+    "id": "vio-still",
+    "name": "ViO Still",
+    "category": "kalt",
+    "price": 200
+  },
+  {
+    "id": "vio-medium",
+    "name": "ViO Medium",
+    "category": "kalt",
+    "price": 200
+  },
+  {
+    "id": "red-bull",
+    "name": "Red Bull",
+    "category": "kalt",
+    "price": 300
+  },
+  {
+    "id": "red-bull-zero",
+    "name": "Red Bull Zero",
+    "category": "kalt",
+    "price": 300
+  },
+  {
+    "id": "monster-original",
+    "name": "Monster Original",
+    "category": "kalt",
+    "price": 350
+  },
+  {
+    "id": "monster-zero",
+    "name": "Monster Zero",
+    "category": "kalt",
+    "price": 350
+  },
+  {
+    "id": "monster-ultra-white",
+    "name": "Monster Ultra White",
+    "category": "kalt",
+    "price": 350
+  },
+  {
+    "id": "capri-multivitamin",
+    "name": "Capri-Sun Multivitamin",
+    "category": "kalt",
+    "price": 100
+  },
+  {
+    "id": "capri-kirsche",
+    "name": "Capri-Sun Kirsche",
+    "category": "kalt",
+    "price": 100
+  }
+]
