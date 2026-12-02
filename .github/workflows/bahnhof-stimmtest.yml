@@ -1,0 +1,22 @@
+name: Bahnhof Stimmtest
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/bahnhof-stimmtest.yml'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - run: pip install edge-tts
+      - run: |
+          mkdir -p output
+          edge-tts --voice de-DE-KatjaNeural --rate=-5% --text "Eine Fahrgastinformation von RegioSnack. Der Regionalexpress in Richtung Aachen hat voraussichtlich fünfzehn Minuten Verspätung. Wir wünschen Ihnen eine angenehme Weiterreise." --write-media voice.mp3
+          ffmpeg -y -f lavfi -i "sine=frequency=523:duration=0.18" -f lavfi -i "sine=frequency=659:duration=0.18" -f lavfi -i "sine=frequency=784:duration=0.28" -i voice.mp3 -filter_complex "[0:a]volume=0.25,aformat=sample_rates=44100:channel_layouts=mono[a];[1:a]volume=0.25,aformat=sample_rates=44100:channel_layouts=mono[b];[2:a]volume=0.25,apad=pad_dur=0.4,aformat=sample_rates=44100:channel_layouts=mono[c];[3:a]aformat=sample_rates=44100:channel_layouts=mono[d];[a][b][c][d]concat=n=4:v=0:a=1[out]" -map "[out]" -c:a libmp3lame -b:a 128k output/RegioSnack-Katja.mp3
+          edge-tts --voice de-DE-KatjaNeural --rate=-5% --text "Fahrgastinformation von RegioSnack. In Kürze wird die Regionalbahn in Richtung Köln am Bahnhof Langerwehe erwartet." --write-media output/RegioSnack-Ankunft.mp3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RegioSnack-Hoerproben
+          path: output/
