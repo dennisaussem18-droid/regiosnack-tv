@@ -1,0 +1,9 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RegioSnack Audio-Test</title><style>body{background:#151515;color:white;font:24px Arial;padding:30px}button{font:inherit;padding:18px;margin:10px;background:#ffca55;border:0;border-radius:8px}input{width:240px}</style><h1>RegioSnack TV – Audiotest</h1><p id="status">Bereit</p><button id="start">Radio starten + automatischer Test</button><button id="stop">Radio ausschalten</button><button id="test">Durchsage testen</button><p>Radio-Lautstärke <input id="vol" type="range" min="0" max="100" value="70"></p><audio id="radio" src="https://stream.laut.fm/powerradio" preload="none"></audio><audio id="voice" src="test.mp3" preload="auto"></audio><script>
+const r=document.getElementById('radio'),v=document.getElementById('voice'),s=document.getElementById('status'),vol=document.getElementById('vol');let timer,active=false,busy=false;r.volume=.7;
+function restore(){busy=false;r.muted=false;s.textContent=active?'POWER RADIO läuft':'Radio aus';}
+v.onended=restore;v.onerror=restore;
+async function announce(){if(busy)return;busy=true;r.muted=true;s.textContent='Zugdurchsage – Radio stumm';try{v.currentTime=0;await v.play()}catch(e){restore();s.textContent='Durchsage blockiert: '+e.message;}}
+document.getElementById('start').onclick=async()=>{clearTimeout(timer);try{await r.play();active=true;s.textContent='POWER RADIO läuft – Test in 15 Sekunden';timer=setTimeout(announce,15000)}catch(e){s.textContent='Radio konnte nicht starten: '+e.message}};
+document.getElementById('stop').onclick=()=>{clearTimeout(timer);active=false;r.pause();s.textContent='Radio aus'};
+document.getElementById('test').onclick=announce;vol.oninput=()=>r.volume=Number(vol.value)/100;
+</script></html>
