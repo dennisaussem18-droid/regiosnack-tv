@@ -10,6 +10,7 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - run: pip install edge-tts
       - run: |
           mkdir -p output
