@@ -31,7 +31,7 @@ jobs:
                   filename=str(i)+'.mp3'
                   for attempt in range(3):
                       try:
-                          await edge_tts.Communicate(value,'de-DE-KatjaNeural',rate='-5%').save(str(root/filename))
+                          await edge_tts.Communicate(value,'de-DE-KatjaNeural',rate='+10%').save(str(root/filename))
                           break
                       except Exception:
                           if attempt==2: raise
