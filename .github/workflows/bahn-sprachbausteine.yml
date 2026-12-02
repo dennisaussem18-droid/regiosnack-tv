@@ -20,6 +20,8 @@ jobs:
           data=json.load(urllib.request.urlopen('https://dbf.finalrewind.org/Langerwehe.json?version=3&no_related=1',timeout=30))
           phrases={'intro':'Eine Fahrgastinformation von RegioSnack.','from':'von','to':'nach','platform':'auf Gleis','planned':'Planmäßige Abfahrt','expected':'Voraussichtliche Abfahrt','arrival':'Voraussichtliche Ankunft','delay':'Verspätung in Minuten:','cancel':'Dieser Zug fällt aus.','change':'Achtung, Gleisänderung.','soon':'In Kürze wird folgender Zug erwartet.','hour':'Uhr','minute':'Minute','minutes':'Minuten'}
           for n in range(181): phrases['n'+str(n)]=str(n)
+          for n in range(1,181): phrases['delay:'+str(n)]=f'Die Verspätung beträgt {n} Minuten.' if n!=1 else 'Die Verspätung beträgt eine Minute.'
+          for n in range(1,10): phrases['platform:'+str(n)]=f'auf Gleis {n}'
           for t in data['departures']:
               line=re.search(r'(RE|RB|S)\s*\d+',t.get('train',''))
               if line: phrases['line:'+line.group().replace(' ','')]=line.group().replace('RE','Regionalexpress ').replace('RB','Regionalbahn ')
@@ -28,10 +30,10 @@ jobs:
           async def main():
               manifest={}
               for i,(key,value) in enumerate(phrases.items()):
-                  filename=str(i)+'.mp3'
+                  filename='normal-'+str(i)+'.mp3'
                   for attempt in range(3):
                       try:
-                          await edge_tts.Communicate(value,'de-DE-KatjaNeural',rate='+10%').save(str(root/filename))
+                          await edge_tts.Communicate(value,'de-DE-KatjaNeural',rate='+0%').save(str(root/filename))
                           break
                       except Exception:
                           if attempt==2: raise
