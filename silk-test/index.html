@@ -1,0 +1,7 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RegioSnack Silk Test</title><style>body{background:#151515;color:white;font:24px Arial;padding:30px}button{font:inherit;padding:18px;margin:10px;background:#ffca55;border:0;border-radius:8px}p{line-height:1.5}</style><h1>RegioSnack Fire TV Test</h1><p id="audioStatus">Automatische Wiedergabe in 5 Sekunden …</p><p id="apiStatus">Bahndaten werden geprüft …</p><button id="start">Ton aktivieren / Test abspielen</button><audio id="audio" src="test.mp3" preload="auto"></audio><script>
+const a=document.getElementById('audio'),s=document.getElementById('audioStatus');
+async function play(){try{a.currentTime=0;await a.play();s.textContent='Wiedergabe gestartet';}catch(e){s.textContent='Ton blockiert: Bitte Taste Ton aktivieren drücken.';}}
+document.getElementById('start').onclick=()=>{play();setTimeout(play,15000)};
+setTimeout(play,5000);
+fetch('https://dbf.finalrewind.org/Langerwehe.json?version=3&no_related=1',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(()=>document.getElementById('apiStatus').textContent='Live-Bahndaten im Browser erreichbar').catch(()=>document.getElementById('apiStatus').textContent='Direkter Datenabruf im Browser fehlgeschlagen; Backend erforderlich.');
+</script></html>
