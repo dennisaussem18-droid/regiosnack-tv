@@ -1,0 +1,47 @@
+name: Bahn Sprachbausteine
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/bahn-sprachbausteine.yml'
+permissions:
+  contents: write
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install edge-tts
+      - run: |
+          mkdir -p bahn-audio
+          python - <<'PY'
+          import asyncio, edge_tts, json, urllib.request, pathlib, re
+          root=pathlib.Path('bahn-audio')
+          data=json.load(urllib.request.urlopen('https://dbf.finalrewind.org/Langerwehe.json?version=3&no_related=1',timeout=30))
+          phrases={'intro':'Eine Fahrgastinformation von RegioSnack.','from':'von','to':'nach','platform':'auf Gleis','planned':'Planmäßige Abfahrt','expected':'Voraussichtliche Abfahrt','arrival':'Voraussichtliche Ankunft','delay':'Verspätung in Minuten:','cancel':'Dieser Zug fällt aus.','change':'Achtung, Gleisänderung.','soon':'In Kürze wird folgender Zug erwartet.','hour':'Uhr','minute':'Minute','minutes':'Minuten'}
+          for n in range(181): phrases['n'+str(n)]=str(n)
+          for t in data['departures']:
+              line=re.search(r'(RE|RB|S)\s*\d+',t.get('train',''))
+              if line: phrases['line:'+line.group().replace(' ','')]=line.group().replace('RE','Regionalexpress ').replace('RB','Regionalbahn ')
+              for name in [t.get('destination')]+[x.get('name') for x in t.get('route',[])]:
+                  if name: phrases['station:'+name]=name.replace('Hbf','Hauptbahnhof').replace('(Rheinl)',' Rheinland ').replace('(Westf)',' Westfalen ')
+          async def main():
+              manifest={}
+              for i,(key,value) in enumerate(phrases.items()):
+                  filename=str(i)+'.mp3'
+                  for attempt in range(3):
+                      try:
+                          await edge_tts.Communicate(value,'de-DE-KatjaNeural',rate='-5%').save(str(root/filename))
+                          break
+                      except Exception:
+                          if attempt==2: raise
+                          await asyncio.sleep(3)
+                  manifest[key]=filename
+              (root/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False),encoding='utf-8')
+          asyncio.run(main())
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add bahn-audio
+          git diff --cached --quiet || git commit -m "Publish Katja announcement audio library"
+          git push
