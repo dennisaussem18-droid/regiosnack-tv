@@ -70,7 +70,7 @@
   }
   const own=win.rsLiveStreamController?.attach(win,{remote:true,...demo});
   if(!own||!localButton)return;
-  const privateSource={source:WDR_URL,title:"● WDR FERNSEHEN · PRIVATTEST",loop:false,adapter:playback};
+  const privateSource={source:WDR_URL,title:"● WDR FERNSEHEN · PRIVATTEST",loop:false,holdPicture:true,adapter:playback};
   const remoteActive=(value,now)=>value?.on===true&&Number.isSafeInteger(value.since)&&Number.isSafeInteger(value.until)&&value.since>0&&value.since<=now+10000&&value.until>now;
   let lastRemote=undefined,lastAuth=undefined,wasRequested=false;
   function apply(now=Date.now()){
@@ -106,12 +106,13 @@
       const on=authorized&&remoteActive(control,now)&&control.kind==="wdr-private";
       localStatus.hidden=!on;
       const state=own.state?.();
-      localStatus.textContent=!on?"":allowedUntil<=now?"Privattest wartet auf Start am TV":({
+      const label=!on?"":allowedUntil<=now?"Privattest wartet auf Start am TV":({
         "await-audio":"Bitte „Testton starten“ drücken",
         "source-error":"WDR kann gerade nicht abgespielt werden",
         "picture":"WDR-Bild und Ton laufen",
         "audio":"WDR-Ton läuft"
       }[state]||"WDR lädt …");
+      if(localStatus.textContent!==label)localStatus.textContent=label;
     }
     return result;
   };

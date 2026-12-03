@@ -20,7 +20,7 @@ test('10 minutes of picture replay after each unchanged full rotation',()=>{
  }
 });
 function el(){
- const object={muted:false,hidden:false,paused:true,attrs:new Set(),listeners:{},classList:{toggle(_,f){object.visible=f;}}};
+ const object={muted:false,hidden:false,paused:true,attrs:new Set(),listeners:{},classList:{toggle(name,f){if(name==="rs-live-visible")object.visible=f;}}};
  return Object.assign(object,{
    addEventListener(type,fn){object.listeners[type]=fn;},
    pause(){object.paused=true;object.listeners.pause?.();},
@@ -87,4 +87,28 @@ test('remote schedule rejects expired or malformed controls and caps runtime',as
  i.setRemote({on:true,since:cfg.start,until:cfg.start+2*3600000},cfg.start);
  i.update(cfg.start,1560,false,false);await settle();assert.equal(v.paused,false);
  i.update(cfg.start+3600000,1560,false,false);assert.equal(v.paused,true);
+});
+
+test('private picture stays in the left pane through repeated buffering and does not interrupt the 10-minute rotation',async()=>{
+ const win=fixture();const i=attach(win,{remote:true,source:raw.source});
+ const v=win.ids['rs-live-video'],p=win.ids['rs-live-panel'];
+ i.setRemote({on:true,since:cfg.start,until:cfg.start+1200000},cfg.start,{source:raw.source,holdPicture:true});
+ i.update(cfg.start,1560,false,false);await settle();
+ for(let n=1;n<5;n++){
+   v.listeners.waiting();
+   i.update(cfg.start+n*1000,1560,false,false);
+   assert.equal(i.state(),'loading');
+   assert.equal(i.imageVisible(),false);
+   assert.equal(i.pictureReserved(),true);
+   assert.equal(p.visible,true);
+   v.listeners.playing();
+   assert.equal(i.state(),'picture');
+ }
+ assert.equal(v.plays,1);
+ i.update(cfg.start+600000,1560,false,false);
+ assert.equal(p.visible,false);
+ assert.equal(i.pictureReserved(),false);
+ assert.equal(v.paused,false);
+ i.setRemote(null,cfg.start+601000);
+ assert.equal(v.src,undefined);
 });

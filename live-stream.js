@@ -31,7 +31,7 @@
     if(!panel||!video||!button||!badge||!radio)return null;
     badge.textContent=cfg.title;
     let active=false,showImage=false,playing=false,needsGesture=false,resumeRadio=false,attempt=null,session=0,lastRetry=-Infinity;
-    let loadAdapter=null, loopOverride=null, disposal=null, loadId=0, mediaReady=true, mediaError=false, lastLoad=-Infinity;
+    let loadAdapter=null, holdPicture=false, loopOverride=null, disposal=null, loadId=0, mediaReady=true, mediaError=false, lastLoad=-Infinity;
     function cleanup(){loadId++;if(disposal){disposal();disposal=null;}}
     function openMedia(now){
       cleanup();mediaReady=false;mediaError=false;lastLoad=now;
@@ -47,8 +47,12 @@
       }catch{mediaError=true;}
     }
     const locks=new Set();
+    const pictureReserved=()=>active&&showImage&&holdPicture;
+    const pictureReady=()=>active&&showImage&&playing&&!video.paused;
     function draw(){
-      panel.classList.toggle("rs-live-visible",active&&showImage&&playing&&!video.paused);
+      const reserved=pictureReserved();
+      panel.classList.toggle("rs-live-visible",reserved||pictureReady());
+      panel.parentElement?.classList.toggle("rs-live-reserved",reserved);
       button.hidden=!active||!needsGesture;
     }
     function stop(){
@@ -99,9 +103,10 @@
         const wanted=normalize({...settings,enabled:true,startsAt:new Date(since).toISOString(),endsAt:new Date(until).toISOString()});
         const adapter=typeof settings.adapter==="function"?settings.adapter:null;
         const loop=typeof settings.loop==="boolean"?settings.loop:null;
-        if(cfg.enabled&&cfg.start===since&&cfg.end===until&&cfg.source===wanted.source&&loadAdapter===adapter&&loopOverride===loop)return;
+        const keepPicture=settings.holdPicture===true;
+        if(cfg.enabled&&holdPicture===keepPicture&&cfg.start===since&&cfg.end===until&&cfg.source===wanted.source&&loadAdapter===adapter&&loopOverride===loop)return;
         stop();
-        cfg=wanted;loadAdapter=adapter;loopOverride=loop;
+        cfg=wanted;loadAdapter=adapter;holdPicture=keepPicture;loopOverride=loop;
       },
       state(){
         if(!active)return "off";
@@ -123,7 +128,8 @@
         // Keep the normal rotation running when audio is blocked or the stream is loading.
         return position.image?null:position.regularPhase;
       },
-      imageVisible(){return active&&showImage&&playing&&!video.paused;},
+      imageVisible:pictureReady,
+      pictureReserved,
       tryPlayFromUser(){play(true);},
       duck(key,on){
         if(on)locks.add(key);else locks.delete(key);

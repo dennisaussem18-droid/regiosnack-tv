@@ -9,3 +9,7 @@
 .menu.rs-live-left{position:relative;isolation:isolate}
 .menu.rs-live-left #rs-live-panel.rs-live-visible{position:absolute;inset:0;border-radius:inherit;z-index:20}
 .menu.rs-live-left #rs-live-panel video{object-fit:contain}
+
+/* Keep private video geometry stable while it buffers, including during Advent. */
+
+.menu.rs-live-left.rs-live-reserved>:not(#rs-live-panel){visibility:hidden}
