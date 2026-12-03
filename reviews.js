@@ -13,6 +13,7 @@
         const doc=root.document;
         const index=api.cardIndex(second,cards.length);
         if(index===last)return;
+        const restart=index===0&&last===-2;
         const card=cards[index];
         const label=doc.getElementById("rs-review-label");
         const stars=doc.getElementById("rs-review-stars");
@@ -32,7 +33,7 @@
         by.textContent=card?(card.by?"Google-Rezension · "+card.by:"Google-Rezension"):"Bahnhof Langerwehe";
         count.textContent=cards.length>1?(index+1)+" / "+cards.length:"";
         frame.classList.remove("rs-review-enter-left","rs-review-enter-right");
-        void frame.offsetWidth;
+        if(restart)void frame.offsetWidth;
         frame.classList.add(index%2?"rs-review-enter-left":"rs-review-enter-right");
       }
     };
