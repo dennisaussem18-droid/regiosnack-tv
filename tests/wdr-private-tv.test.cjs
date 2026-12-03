@@ -47,3 +47,32 @@ test('local key expires even while requested by Regie',()=>{
  f.win.rsSetLiveTest(request(f),true);f.clicks.click({isTrusted:true});f.advance(20*60*1000+1);
  assert.equal(f.win.rsWdrPrivateLocked,true);assert.equal(f.peek().value,null);
 });
+test('private WDR playback on Silk uses a low initial level and caps adaptive quality at 360p',async()=>{
+ const f=fixture(''); const ev={}; let hls;
+ class Hls {
+   static Events={MANIFEST_PARSED:'manifest',ERROR:'error',AUDIO_TRACKS_UPDATED:'audio'};
+   static isSupported(){return true;}
+   constructor(config){this.config=config;this.levels=[{height:270},{height:360},{height:540},{height:720}];this.audioTracks=[{name:'Andere'},{name:'Deutsch'}];hls=this;}
+   on(k,fn){ev[k]=fn;}
+   loadSource(uri){this.uri=uri;}
+   attachMedia(video){this.media=video;}
+   destroy(){this.destroyed=true;}
+ }
+ Object.assign(f.win,{Hls,navigator:{userAgent:'Silk AFT'},setTimeout,clearTimeout});
+ f.win.rsSetLiveTest(request(f),true);f.clicks.click({isTrusted:true});
+ const video={addEventListener(){},removeEventListener(){},canPlayType(){return 'maybe';}};
+ let ready=0;
+ const {adapter,source}=f.peek().config;
+ const dispose=adapter(video,source,()=>ready++,()=>assert.fail('unexpected fallback'));
+ try{
+   await new Promise(resolve=>setImmediate(resolve));
+   ev.manifest();
+   assert.equal(hls.config.startLevel,0);
+   assert.equal(hls.config.liveSyncDurationCount,5);
+   assert.equal(hls.autoLevelCapping,1);
+   assert.equal(hls.audioTrack,1);
+   assert.equal(hls.subtitleTrack,-1);
+   assert.equal(video.src,undefined);
+   assert.equal(ready,1);
+ }finally{dispose();}
+});

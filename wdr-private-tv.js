@@ -20,7 +20,7 @@
     return sdk;
   }
   function playback(video,source,ready,failed){
-    let hls=null,closed=false,nativeActive=false,sourceTimer;
+    let hls=null,closed=false,nativeActive=false,hasPlayed=false,sourceTimer;
     const tracks=video.textTracks;
     const captionsOff=()=>{if(tracks)for(let i=0;i<tracks.length;i++){const t=tracks[i];if((t.kind==="captions"||t.kind==="subtitles")&&t.mode!=="disabled")t.mode="disabled";}};
     tracks?.addEventListener?.("addtrack",captionsOff);
@@ -33,10 +33,10 @@
       video.removeEventListener("playing",started);
     };
     const nativeCapable=()=>!!video.canPlayType("application/vnd.apple.mpegurl");
-    const started=()=>win.clearTimeout(sourceTimer);
+    const started=()=>{hasPlayed=true;win.clearTimeout(sourceTimer);};
     const cannotPlay=()=>{if(!closed)failed();};
     function nativeError(){
-      if(!closed&&nativeActive){nativeActive=false;video.removeEventListener("error",nativeError);startSdk(false);}
+      if(!closed&&nativeActive){nativeActive=false;video.removeEventListener("error",nativeError);cannotPlay();}
     }
     function native(){
       if(closed)return;
@@ -49,7 +49,7 @@
       hlsSdk().then(Hls=>{
         if(closed)return;
         if(!Hls.isSupported()){if(canRevertToNative)native();else cannotPlay();return;}
-        hls=new Hls({enableWorker:false,enableWebVTT:false,enableIMSC1:false,enableCEA708Captions:false,renderTextTracksNatively:false,capLevelToPlayerSize:false,startLevel:0,maxBufferLength:12});
+        hls=new Hls({enableWorker:false,enableWebVTT:false,enableIMSC1:false,enableCEA708Captions:false,renderTextTracksNatively:false,capLevelToPlayerSize:false,startLevel:0,maxBufferLength:24,lowLatencyMode:false,liveSyncDurationCount:5});
         const selectGerman=()=>{
           if(closed)return;
           const index=hls.audioTracks.findIndex(t=>String(t.name||"").trim().toLowerCase()==="deutsch");
@@ -57,15 +57,18 @@
         };
         hls.subtitleDisplay=false;
         hls.on(Hls.Events.AUDIO_TRACKS_UPDATED,selectGerman);
-        hls.on(Hls.Events.MANIFEST_PARSED,()=>{if(!closed){hls.subtitleTrack=-1;captionsOff();selectGerman();ready();}});
-        hls.on(Hls.Events.ERROR,(_,error)=>{if(!closed&&error.fatal)cannotPlay();});
+        hls.on(Hls.Events.MANIFEST_PARSED,()=>{if(!closed){let cap=0;
+          for(let i=0;i<hls.levels.length;i++)if(hls.levels[i].height<=360)cap=i;
+          hls.autoLevelCapping=cap;hls.subtitleTrack=-1;captionsOff();selectGerman();ready();}});
+        hls.on(Hls.Events.ERROR,(_,error)=>{if(closed||!error.fatal)return;
+          if(canRevertToNative&&!hasPlayed&&nativeCapable()){const old=hls;hls=null;old.destroy();native();}
+          else cannotPlay();});
         hls.loadSource(source);hls.attachMedia(video);
       }).catch(()=>{if(canRevertToNative)native();else cannotPlay();});
     }
     sourceTimer=win.setTimeout(cannotPlay,25000);
     video.addEventListener("playing",started);
-    if(/Silk|AFT/i.test(win.navigator?.userAgent||"")&&nativeCapable())native();
-    else startSdk(true);
+    startSdk(true);
     return cleanup;
   }
   const own=win.rsLiveStreamController?.attach(win,{remote:true,...demo});
