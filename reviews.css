@@ -1,0 +1,19 @@
+.rs-reviews-view{display:none;position:relative;min-width:0;min-height:0;flex:1;overflow:hidden;padding:clamp(12px,2.4vw,48px);border-radius:11px;border:1px solid #dcb966;background:radial-gradient(ellipse at 12% 0%,#6b3223 0%,#351c1b 48%,#171217 92%);color:#fff7e5}
+.menu.show-reviews> :not(.rs-reviews-view):not(#rs-live-panel):not(#rs-live-unlock){display:none}
+.menu.show-reviews .rs-reviews-view{display:flex;flex-direction:column;justify-content:center;gap:clamp(8px,2.2vh,28px)}
+.rs-reviews-view:before{content:"";position:absolute;inset:10px;border:1px solid #dfb55d43;border-radius:8px;pointer-events:none}
+#rs-review-label{letter-spacing:.14em;color:#eacb87;font-size:clamp(10px,1.1vw,21px);font-weight:800}
+.rs-reviews-view h2{margin:0;color:#ffdd91;font-size:clamp(25px,3.8vw,72px);line-height:1.04}
+#rs-review-stars{font-size:clamp(20px,3vw,54px);letter-spacing:.12em;color:#ffcf65;line-height:1}
+#rs-review-stars:empty{display:none}
+#rs-review-quote{margin:0;overflow-wrap:anywhere;font-size:clamp(16px,2.5vw,47px);line-height:1.2;font-weight:700}
+.rs-reviews-view footer{display:flex;justify-content:space-between;color:#efdbb9;font-size:clamp(12px,1.2vw,23px)}
+.rs-reviews-head{display:grid;gap:clamp(4px,1.05vh,16px);position:relative}
+#rs-review-score{color:#ffdc94;font-size:clamp(15px,1.65vw,31px);font-weight:800}
+#rs-review-card{position:relative;display:grid;gap:clamp(8px,2.1vh,28px);width:100%;padding:clamp(10px,1.75vw,39px);border:1px solid #dcb966a6;border-radius:12px;background:linear-gradient(145deg,#74372f,#3c2020);box-shadow:0 12px 30px #11080580}
+#rs-review-quote.rs-review-detail{font-size:clamp(16px,2.1vw,39px)}
+.rs-review-enter-left{animation:rsReviewLeft .64s cubic-bezier(.16,.76,.24,1) both}
+.rs-review-enter-right{animation:rsReviewRight .64s cubic-bezier(.16,.76,.24,1) both}
+@keyframes rsReviewLeft{from{transform:translateX(-22%) scale(.97);opacity:0}to{transform:none;opacity:1}}
+@keyframes rsReviewRight{from{transform:translateX(22%) scale(.97);opacity:0}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.rs-review-enter-left,.rs-review-enter-right{animation:none}}
