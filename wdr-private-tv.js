@@ -1,14 +1,11 @@
 (function(win){
   "use strict";
   const doc=win.document;
-  const localButton=doc.getElementById("rs-wdr-private-local");
-  const localStatus=doc.getElementById("rs-wdr-local-status");
   const demo={source:new URL("stream-test/test.mp4",doc.baseURI).href,title:"● TESTSIGNAL · REGIOSNACK",loop:true};
   const WDR_URL="https://wdr-live.ard-mcdn.de/wdr/live/hls/de/master.m3u8";
   const HLS_URL="https://cdn.jsdelivr.net/npm/hls.js@1.7.4/dist/hls.min.js";
   const HLS_SRI="sha384-p9vgU/7IYJWd3I4STrtqxqR/2cAQlhIX7D/HrTnIMEjjcUox165b7se7sxmm3zDg";
-  const PRIVATE_TIME=60*60*1000;
-  let sdk=null,allowedAt=0,allowedUntil=0,authorized=false,control=null;
+  let sdk=null;
   function hlsSdk(){
     if(win.Hls)return Promise.resolve(win.Hls);
     if(!sdk)sdk=new Promise((resolve,reject)=>{
@@ -72,59 +69,17 @@
     return cleanup;
   }
   const own=win.rsLiveStreamController?.attach(win,{remote:true,...demo});
-  if(!own||!localButton)return;
-  const privateSource={source:WDR_URL,title:"● WDR FERNSEHEN · PRIVATTEST",loop:false,holdPicture:true,adapter:playback};
-  const remoteActive=(value,now)=>value?.on===true&&Number.isSafeInteger(value.since)&&Number.isSafeInteger(value.until)&&value.since>0&&value.since<=now+10000&&value.until>now;
-  let lastRemote=undefined,lastAuth=undefined,requestSince=0;
-  function apply(now=Date.now()){
-    const request=authorized&&remoteActive(control,now),wdr=request&&control.kind==="wdr-private";
-    const nextSince=wdr?control.since:0;
-    if(!authorized||nextSince!==requestSince){allowedAt=0;allowedUntil=0;}
-    requestSince=nextSince;
-    const locallyAllowed=authorized&&allowedUntil>now;
-    win.rsWdrPrivateLocked=!!(wdr&&!locallyAllowed);
-    localButton.hidden=!authorized||(!wdr&&!locallyAllowed);
-    localButton.textContent=locallyAllowed?"WDR-Privattest stoppen":"WDR privat starten (nur ohne Zuschauer)";
-    localButton.setAttribute("aria-pressed",String(locallyAllowed));
-    if(!request){own.setRemote(null,now);return;}
-    if(wdr){
-      if(!locallyAllowed){own.setRemote(null,now);return;}
-      own.setRemote({...control,since:Math.max(control.since,allowedAt),until:Math.min(control.until,allowedUntil)},now,privateSource);
-    }else if(control.kind==="demo"||control.kind===undefined)own.setRemote(control,now,demo);
-    else own.setRemote(null,now);
-  }
-  localButton.addEventListener("click",event=>{
-    if(event?.isTrusted!==true||!authorized||!remoteActive(control,Date.now())||control.kind!=="wdr-private")return;
-    const now=Date.now();
-    if(allowedUntil>now){allowedUntil=0;allowedAt=0;}
-    else {
-      allowedAt=now;allowedUntil=now+PRIVATE_TIME;
-    }
-    apply(now);win.updateRotation?.();if(allowedUntil>now)own.tryPlayFromUser?.();
-  });
-  const controlOrigin=own.update;
-  own.update=(now,...args)=>{
-    if((allowedUntil&&now>=allowedUntil)||(control?.until&&now>=control.until))apply(now);
-    const result=controlOrigin(now,...args);
-    if(localStatus){
-      const on=authorized&&remoteActive(control,now)&&control.kind==="wdr-private";
-      localStatus.hidden=!on;
-      const state=own.state?.();
-      const label=!on?"":allowedUntil<=now?"Privattest wartet auf Start am TV":({
-        "await-audio":"Bitte „Testton starten“ drücken",
-        "source-error":"WDR kann gerade nicht abgespielt werden",
-        "picture":"WDR-Bild und Ton laufen",
-        "audio":"WDR-Ton läuft"
-      }[state]||"WDR lädt …");
-      if(localStatus.textContent!==label)localStatus.textContent=label;
-    }
-    return result;
-  };
+  if(!own)return;
+  const privateSource={source:WDR_URL,title:"WDR FERNSEHEN",loop:false,holdPicture:true,continuous:true,adapter:playback};
   win.rsLiveStream=own;
   win.rsSetLiveTest=(value,ok)=>{
-    if(value===lastRemote&&ok===lastAuth)return;
-    lastRemote=value;lastAuth=ok;
-    control=value;authorized=ok===true;apply();
+    const now=Date.now();
+    const requested=ok===true&&value?.on===true&&Number.isSafeInteger(value.since)&&value.since>0&&value.since<=now+10000;
+    const isWdr=requested&&value.kind==="wdr-private";
+    const privateConfirmed=isWdr&&value.privateConfirmed===true;
+    win.rsWdrPrivateLocked=!!(isWdr&&!privateConfirmed);
+    if(privateConfirmed)own.setRemote(value,now,privateSource);
+    else if(requested&&(value.kind==="demo"||value.kind===undefined))own.setRemote(value,now,demo);
+    else own.setRemote(null,now);
   };
-  apply();
 })(window);

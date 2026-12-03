@@ -13,40 +13,29 @@ function fixture(search){
  vm.runInNewContext(src,{window:win,URL,URLSearchParams,Date:{now:()=>now},Number,Promise,Math,String});
  return {win,clicks,b,now,peek:()=>observed,scripts:()=>scriptLoads,advance(n){now+=n;own.update(now);}};
 }
-const request=(f,kind='wdr-private')=>({on:true,kind,since:f.now,until:f.now+60*60*1000});
-test('standard TV page stays blocked after remote command until explicit local consent',()=>{
+const request=(f,kind='wdr-private')=>({on:true,kind,since:f.now,privateConfirmed:true});
+test('only a signed-in TV and a confirmed Regie request can start WDR',()=>{
  const f=fixture('');
- f.win.rsSetLiveTest(null,true);f.clicks.click({isTrusted:true});
- assert.equal(f.b.hidden,true);assert.equal(f.peek().value,null);
+ f.win.rsSetLiveTest(request(f),false);assert.equal(f.peek().value,null);
+ for(const privateConfirmed of [undefined,false,"true"]){
+  f.win.rsSetLiveTest({...request(f),privateConfirmed},true);
+  assert.equal(f.peek().value,null);
+  assert.equal(f.win.rsWdrPrivateLocked,true);
+ }
  f.win.rsSetLiveTest(request(f),true);
- assert.equal(f.b.hidden,false);assert.equal(f.win.rsWdrPrivateLocked,true);assert.equal(f.peek().value,null);assert.equal(f.scripts(),0);
-});
-test('normal page requires both TV sign-in and local approval; later stops on command',()=>{
- const f=fixture('');
- const r=request(f);
- f.win.rsSetLiveTest(r,false);f.clicks.click({isTrusted:true});
- assert.equal(f.peek().value,null);
- f.win.rsSetLiveTest(r,true);
- assert.equal(f.win.rsWdrPrivateLocked,true);
- f.clicks.click({isTrusted:true});
- assert.equal(f.win.rsWdrPrivateLocked,false);assert.equal(f.peek().config.loop,false);
+ assert.equal(f.win.rsWdrPrivateLocked,false);
+ assert.equal(f.peek().config.loop,false);
+ assert.equal(f.peek().config.continuous,true);
  assert.match(f.peek().config.source,/^https:\/\/wdr-live\.ard-mcdn\.de\//);
- assert.equal(typeof f.peek().config.adapter,'function');
- assert.equal(f.peek().value.until,f.now+60*60*1000);
  f.win.rsSetLiveTest({on:false},true);assert.equal(f.peek().value,null);
- f.win.rsSetLiveTest({...r},true);assert.equal(f.peek().value,null);
 });
-test('scripted click leaves WDR off; existing demo remains same-origin',()=>{
+test('demo remains bounded and same-origin; old requests cannot start WDR',()=>{
  const f=fixture('');
- f.win.rsSetLiveTest(request(f),true);f.clicks.click({isTrusted:false});
+ f.win.rsSetLiveTest({on:true,kind:"wdr-private",since:f.now,until:f.now+60000},true);
  assert.equal(f.peek().value,null);
- f.win.rsSetLiveTest({...request(f,'demo'),source:'https://untrusted.test/'},true);
+ f.win.rsSetLiveTest({...request(f,'demo'),until:f.now+60000,source:'https://untrusted.test/'},true);
  assert.equal(f.peek().config.source,'https://example.test/tv/stream-test/test.mp4');
-});
-test('local key expires even while requested by Regie',()=>{
- const f=fixture('');
- f.win.rsSetLiveTest({...request(f),until:f.now+61*60*1000},true);f.clicks.click({isTrusted:true});f.advance(60*60*1000+1);
- assert.equal(f.win.rsWdrPrivateLocked,true);assert.equal(f.peek().value,null);
+ assert.notEqual(f.peek().config.continuous,true);
 });
 test('private WDR playback on Silk uses a low initial level and caps adaptive quality at 360p',async()=>{
  const f=fixture(''); const ev={}; let hls;
@@ -60,7 +49,7 @@ test('private WDR playback on Silk uses a low initial level and caps adaptive qu
    destroy(){this.destroyed=true;}
  }
  Object.assign(f.win,{Hls,navigator:{userAgent:'Silk AFT'},setTimeout,clearTimeout});
- f.win.rsSetLiveTest(request(f),true);f.clicks.click({isTrusted:true});
+ f.win.rsSetLiveTest(request(f),true);
  const video={addEventListener(){},removeEventListener(){},canPlayType(){return 'maybe';}};
  let ready=0;
  const {adapter,source}=f.peek().config;
@@ -78,26 +67,16 @@ test('private WDR playback on Silk uses a low initial level and caps adaptive qu
  }finally{dispose();}
 });
 
-test('private WDR authorization lasts through the full ordinary December rotation and the next picture slot',()=>{
+test('private WDR schedule repeats after all ordinary slides, including after an hour',()=>{
  const f=fixture('');
  f.win.rsSetLiveTest(request(f),true);
- f.clicks.click({isTrusted:true});
  const {config,value}=f.peek();
- const scheduled=normalize({...config,enabled:true,startsAt:new Date(value.since).toISOString(),endsAt:new Date(value.until).toISOString()});
+ const scheduled=normalize({...config,enabled:true,startsAt:new Date(value.since).toISOString()});
  const normalDecemberSeconds=1560;
  assert.equal(slot(scheduled,f.now,normalDecemberSeconds).image,true);
  assert.deepEqual(slot(scheduled,f.now+10*60*1000,normalDecemberSeconds),{image:false,regularPhase:0});
  assert.deepEqual(slot(scheduled,f.now+36*60*1000-1,normalDecemberSeconds),{image:false,regularPhase:1559});
  assert.equal(slot(scheduled,f.now+36*60*1000,normalDecemberSeconds).image,true);
  assert.equal(slot(scheduled,f.now+46*60*1000,normalDecemberSeconds).image,false);
- assert.equal(slot(scheduled,f.now+60*60*1000,normalDecemberSeconds),null);
-});
-test('a later WDR request cannot inherit a prior local approval',()=>{
- const f=fixture('');
- f.win.rsSetLiveTest(request(f),true);f.clicks.click({isTrusted:true});
- assert.equal(f.win.rsWdrPrivateLocked,false);
- f.advance(1000);
- f.win.rsSetLiveTest({...request(f),since:f.now+1000},true);
- assert.equal(f.win.rsWdrPrivateLocked,true);
- assert.equal(f.peek().value,null);
+ assert.equal(slot(scheduled,f.now+72*60*1000,normalDecemberSeconds).image,true);
 });

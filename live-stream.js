@@ -6,13 +6,13 @@
   "use strict";
   const PICTURE_SECONDS=600;
   function normalize(config) {
-    const start=Date.parse(config.startsAt), end=Date.parse(config.endsAt);
+    const start=Date.parse(config.startsAt), end=config.continuous===true?Infinity:Date.parse(config.endsAt);
     let source="";
     try {
       const url=new URL(config.source);
       if(url.protocol==="https:"&&url.hostname&&!url.username&&!url.password)source=url.href;
     } catch {}
-    return Object.freeze({enabled:config.enabled===true&&!!source&&Number.isFinite(start)&&Number.isFinite(end)&&end>start,
+    return Object.freeze({enabled:config.enabled===true&&!!source&&Number.isFinite(start)&&(Number.isFinite(end)||end===Infinity)&&end>start,
       source,start,end,title:typeof config.title==="string"?config.title.slice(0,100):"Livestream"});
   }
   function slot(config,now,ordinarySeconds,pictureSeconds=PICTURE_SECONDS){
@@ -93,14 +93,15 @@
       setRemote(value,now=Date.now(),settings=raw){
         if(!remote)return;
         const since=Number(value?.since),requestedUntil=Number(value?.until);
-        const until=Math.min(requestedUntil,since+60*60*1000);
-        const allowed=value?.on===true&&Number.isSafeInteger(since)&&Number.isSafeInteger(requestedUntil)&&Number.isSafeInteger(until)&&since>0&&since<=now+10000&&until>now&&until>since;
+        const continuous=settings.continuous===true;
+        const until=continuous?Infinity:Math.min(requestedUntil,since+60*60*1000);
+        const allowed=value?.on===true&&Number.isSafeInteger(since)&&(continuous||(Number.isSafeInteger(requestedUntil)&&Number.isSafeInteger(until)))&&since>0&&since<=now+10000&&until>now&&until>since;
         if(!allowed){
           if(cfg.enabled)stop();
           cfg=normalize({...raw,enabled:false});
           return;
         }
-        const wanted=normalize({...settings,enabled:true,startsAt:new Date(since).toISOString(),endsAt:new Date(until).toISOString()});
+        const wanted=normalize({...settings,enabled:true,startsAt:new Date(since).toISOString(),endsAt:continuous?undefined:new Date(until).toISOString()});
         const adapter=typeof settings.adapter==="function"?settings.adapter:null;
         const loop=typeof settings.loop==="boolean"?settings.loop:null;
         const keepPicture=settings.holdPicture===true;

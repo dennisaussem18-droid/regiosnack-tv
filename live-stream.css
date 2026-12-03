@@ -12,4 +12,6 @@
 
 /* Keep private video geometry stable while it buffers, including during Advent. */
 
-.menu.rs-live-left.rs-live-reserved>:not(#rs-live-panel){visibility:hidden}
+.menu.rs-live-left.rs-live-reserved>:not(#rs-live-panel):not(#rs-live-unlock){visibility:hidden}
+
+.menu.rs-live-left #rs-live-unlock{position:absolute;z-index:25;left:1.2rem;bottom:1.2rem;color:#fff;background:#9c1f32;border:1px solid #fff;border-radius:.5rem;padding:.65rem .9rem;font:700 1rem Arial}

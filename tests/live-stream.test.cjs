@@ -114,3 +114,16 @@ test('private picture stays in the left pane through repeated buffering and does
  i.setRemote(null,cfg.start+601000);
  assert.equal(v.src,undefined);
 });
+
+test('trusted continuous playback preserves one media session until switched off',async()=>{
+ const win=fixture();const i=attach(win,{remote:true,source:raw.source});
+ const v=win.ids['rs-live-video'];
+ i.setRemote({on:true,since:cfg.start},cfg.start,{source:raw.source,holdPicture:true,continuous:true});
+ i.update(cfg.start,1560,false,false);await settle();
+ assert.equal(i.state(),'picture');
+ i.update(cfg.start+600000,1560,false,false);assert.equal(i.state(),'audio');
+ i.update(cfg.start+2160000,1560,false,false);assert.equal(i.state(),'picture');
+ i.update(cfg.start+4320000,1560,false,false);assert.equal(i.state(),'picture');
+ assert.equal(v.plays,1);
+ i.setRemote({on:false},cfg.start+4320000);assert.equal(v.src,undefined);
+});
