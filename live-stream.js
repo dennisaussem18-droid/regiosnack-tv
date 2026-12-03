@@ -21,9 +21,10 @@
     return {image:phase<pictureSeconds,regularPhase:Math.max(0,phase-pictureSeconds)};
   }
   function attach(win,raw,pictureSeconds=PICTURE_SECONDS){
-    const doc=win.document, cfg=normalize(raw);
+    const doc=win.document, remote=raw.remote===true;
+    let cfg=normalize(raw);
     const params=new URLSearchParams(win.location.search);
-    if(!cfg.enabled||params.has("preview")||params.has("monitor")) return null;
+    if((!cfg.enabled&&!remote)||params.has("preview")||params.has("monitor")) return null;
     const panel=doc.getElementById("rs-live-panel"), video=doc.getElementById("rs-live-video");
     const button=doc.getElementById("rs-live-unlock"), badge=doc.getElementById("rs-live-title");
     const radio=doc.getElementById("rs-radio");
@@ -70,6 +71,26 @@
       video.addEventListener(ev,()=>{playing=false;draw();});
     }
     return {
+      setRemote(value,now=Date.now()){
+        if(!remote)return;
+        const since=Number(value?.since),requestedUntil=Number(value?.until);
+        const until=Math.min(requestedUntil,since+60*60*1000);
+        const allowed=value?.on===true&&Number.isSafeInteger(since)&&Number.isSafeInteger(requestedUntil)&&Number.isSafeInteger(until)&&since>0&&since<=now+10000&&until>now&&until>since;
+        if(!allowed){
+          if(cfg.enabled)stop();
+          cfg=normalize({...raw,enabled:false});
+          return;
+        }
+        if(cfg.enabled&&cfg.start===since&&cfg.end===until)return;
+        stop();
+        cfg=normalize({...raw,enabled:true,startsAt:new Date(since).toISOString(),endsAt:new Date(until).toISOString()});
+      },
+      state(){
+        if(!active)return "off";
+        if(needsGesture)return "await-audio";
+        if(!playing||video.paused)return "loading";
+        return showImage?"picture":"audio";
+      },
       update(now,ordinarySeconds,suppressPicture,blank){
         const position=slot(cfg,now,ordinarySeconds,pictureSeconds);
         if(!position||blank){stop();return position?.regularPhase??null;}

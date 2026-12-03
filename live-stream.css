@@ -4,3 +4,8 @@
 #rs-live-panel.rs-live-visible{inset:0;width:100%;height:100%;opacity:1}
 #rs-live-panel.rs-live-visible .rs-live-badge{display:block}
 #rs-live-unlock[hidden]{display:none}
+
+/* Production demo occupies only the left-hand content panel. */
+.menu.rs-live-left{position:relative;isolation:isolate}
+.menu.rs-live-left #rs-live-panel.rs-live-visible{position:absolute;inset:0;border-radius:inherit;z-index:20}
+.menu.rs-live-left #rs-live-panel video{object-fit:contain}
