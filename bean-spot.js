@@ -5,6 +5,34 @@
 })(typeof window==="undefined"?null:window,function(){
   "use strict";
   const MIN_MS=8*60*1000,MAX_MS=18*60*1000;
+  const LINES=[
+    ["Na, schon","Kaffee gehabt?"],
+    ["Pommes lösen","fast alles."],
+    ["Zug verpasst?","Snack passt."],
+    ["Erst mal Kaffee.","Dann weiter."],
+    ["Eilmeldung:","Pommeshunger!"],
+    ["Heute pünktlich:","dein Appetit."],
+    ["Nur kurz gucken?","Kenn ich."],
+    ["Achtung,","Snackverkehr!"],
+    ["Nächster Halt:","RegioSnack."],
+    ["Team knusprig?","Ich auch."],
+    ["Bohne mit","großen Plänen."],
+    ["Hup hup.","Snackpause!"],
+    ["Gleis frei","für Pommes."],
+    ["Mehr Crêpes,","weniger Stress."]
+  ];
+  function newSigns(random=Math.random,last=-1){
+    let remaining=[];
+    return ()=>{
+      if(!remaining.length)remaining=LINES.map((_,i)=>i);
+      const choices=remaining.filter(i=>i!==last);
+      const eligible=choices.length?choices:remaining;
+      const i=eligible[Math.floor(Math.min(.999999999,Math.max(0,random()))*eligible.length)];
+      remaining.splice(remaining.indexOf(i),1);
+      last=i;
+      return {i,lines:LINES[i]};
+    };
+  }
   const NORMAL=new Set(["menu","coffee","crepes","hours","weather"]);
   function newClock(start,random=Math.random){
     let due=0;
@@ -29,6 +57,17 @@
     const overlay=doc.getElementById("rs-bean-spot"),face=overlay?.querySelector(".rs-bean-face");
     if(!overlay||!face)return;
     const clock=newClock(Date.now()),duration=10000;
+    let lastSign=-1,signStorage=null;
+    try{signStorage=win.sessionStorage;const stored=signStorage?.getItem("rsBeanSign");if(stored!=null)lastSign=Number(stored);}catch{}
+    const nextSign=newSigns(Math.random,lastSign),top=doc.getElementById("rs-bean-sign-top"),bottom=doc.getElementById("rs-bean-sign-bottom");
+    function prepareSign(){
+      const {i,lines}=nextSign();
+      if(top&&bottom){
+        top.textContent=lines[0];bottom.textContent=lines[1];
+        overlay.setAttribute("aria-label","RegioBean: "+lines.join(" "));
+      }
+      try{signStorage?.setItem("rsBeanSign",String(i));}catch{}
+    }
     let active=false,stopTimer=null,manualRun=false,seenCommand=0;
     try{seenCommand=Number(win.sessionStorage?.getItem("rsBeanStarted"))||0;}catch{}
     function finish(){
@@ -40,6 +79,7 @@
     }
     function start(manual=false){
       if(active||!face.complete||!face.naturalWidth)return false;
+      prepareSign();
       active=true;manualRun=manual===true;
       overlay.hidden=false;
       stopTimer=win.setTimeout(finish,duration);
@@ -74,5 +114,5 @@
       if(clock.ready(now,blocked(state)))start();
     },350);
   }
-  return {MIN_MS,MAX_MS,newClock,blocked,freshCommand,attach};
+  return {MIN_MS,MAX_MS,newClock,newSigns,blocked,freshCommand,attach};
 });

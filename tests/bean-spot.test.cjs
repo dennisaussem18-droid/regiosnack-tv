@@ -63,3 +63,17 @@ test("Regie requests one non-repeating appearance on an ordinary pinned page",()
   tv.rsRemoteBlank=true;check();assert.equal(layer.hidden,true);
  } finally { Date.now=realNow }
 });
+test("RegioBean uses each of the 14 sign texts before repeating and avoids repeats across rounds",()=>{
+ const {newSigns}=require("../bean-spot.js");
+ const pick=newSigns(()=>.999);
+ const first=Array.from({length:14},()=>pick());
+ assert.equal(new Set(first.map(x=>x.i)).size,14);
+ assert.notEqual(pick().i,first.at(-1).i);
+ assert.notEqual(newSigns(()=>0,0)().i,0);
+});
+test("the sign is populated before the animation appears",()=>{
+ const {attach}=require("../bean-spot.js");
+ const top={},bottom={};
+ const layer={get hidden(){return true},set hidden(value){if(!value){assert.ok(top.textContent);assert.ok(bottom.textContent)}},querySelector:()=>({complete:true,naturalWidth:512}),setAttribute(){}};
+ attach({document:{getElementById:id=>({'rs-bean-spot':layer,'rs-bean-sign-top':top,'rs-bean-sign-bottom':bottom})[id]},location:{search:"?preview=bean"},setTimeout(){}});
+});
