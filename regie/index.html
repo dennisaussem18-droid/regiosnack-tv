@@ -4,8 +4,21 @@ const app=initializeApp({"apiKey":"AIzaSyCZbPVRlSWP9SkAm0OgetyRmDVAwc6djNA","aut
 
 import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
 const $=id=>document.getElementById(id),auth=getAuth(app),uid='RxdBgfb2SDM1ES9R4fpo9Ug8glp2';let state={},liveTestBusy=false,liveTestLoaded=false,beanBusy=false;const status=t=>$('status').textContent=t;
-onValue(control,s=>{state=s.val()||{};liveTestLoaded=true;renderLiveToggle();renderBeanButton();if(auth.currentUser?.uid===uid)status('Datenbank verbunden · Modus: '+(state.mode||'auto')+' · TV-Empfang nicht bestätigt')},e=>status(e.message));
-onAuthStateChanged(auth,u=>{const ok=u?.uid===uid;$('panel').hidden=!ok;$('login').hidden=ok;if(u&&!ok)signOut(auth);renderLiveToggle();renderBeanButton();status(ok?'Admin angemeldet':'Bitte anmelden')});
+let stopControl;
+onAuthStateChanged(auth,u=>{
+ const ok=u?.uid===uid;
+ stopControl?.();stopControl=undefined;liveTestLoaded=false;state={};
+ $('panel').hidden=!ok;$('login').hidden=ok;
+ renderLiveToggle();renderBeanButton();
+ status(ok?'Regie angemeldet · verbinde mit TV-Steuerung …':'Bitte anmelden');
+ if(ok)stopControl=onValue(control,s=>{
+   state=s.val()||{};liveTestLoaded=true;renderLiveToggle();renderBeanButton();
+   const w=state.wheel||{};
+   if(!weightsLoaded){weightsLoaded=true;weights.forEach((el,i)=>el.value=w.weights?.[i]??20);}
+   renderWheelAdmin();renderMonitor();
+   status('Regie verbunden · Modus: '+(state.mode||'auto'));
+ },e=>{liveTestLoaded=false;renderLiveToggle();renderBeanButton();status('Regie konnte keine Verbindung aufbauen: '+e.message);});
+});
 $('signin').onclick=async()=>{try{await signInWithEmailAndPassword(auth,$('email').value,$('pw').value);$('pw').value=''}catch(e){status(e.message)}};
 $('logout').onclick=()=>signOut(auth);
 async function send(p){try{await update(control,{...p,updated:Date.now()});status('Befehl gespeichert · TV-Empfang nicht bestätigt')}catch(e){status(e.message)}}
@@ -110,7 +123,7 @@ const screenBox=$('previewScreen');function scalePreview(){const w=screenBox.cli
 
 const prizes=['25 % Rabatt','10 % Rabatt','40 % Rabatt','1 Kaffee gratis','1 Crêpe gratis'];let wheelBusy=false,weightsLoaded=false;const weights=prizes.map((p,i)=>{const l=document.createElement('label'),input=document.createElement('input');l.textContent=p;input.type='number';input.min='0';input.max='100';input.value='20';l.append(input);$('wheelWeights').append(l);return input});
 function renderWheelAdmin(){const w=state.wheel||{},running=w.active&&Number(w.ends)>Date.now();$('wheelStatus').textContent=w.active?(running?'🟢 Dreht sich …':'🟢 Aktiv'):'⚪ Inaktiv';$('wheelToggle').textContent=w.active?'Glücksrad deaktivieren':'Glücksrad aktivieren';$('wheelToggle').disabled=wheelBusy;$('wheelSpin').disabled=wheelBusy||!w.active||running;$('wheelWin').textContent=running?'Viel Glück!':(w.id&&prizes[w.prize]?'🎉 '+prizes[w.prize]:'Noch kein Gewinn');$('wheelHistory').replaceChildren();for(const item of (Array.isArray(w.history)?w.history:[]).slice().reverse()){if(item.ends>Date.now())continue;const p=document.createElement('p');p.textContent=new Date(item.ends).toLocaleString('de-DE')+' · '+prizes[item.prize];$('wheelHistory').append(p)}}
-onValue(control,s=>{const w=s.val()?.wheel||{};if(!weightsLoaded){weightsLoaded=true;weights.forEach((el,i)=>el.value=w.weights?.[i]??20)}renderWheelAdmin()});setInterval(renderWheelAdmin,500);
+setInterval(renderWheelAdmin,500);
 async function wheelWrite(w){if(wheelBusy||auth.currentUser?.uid!==uid)return;wheelBusy=true;renderWheelAdmin();try{await update(control,{wheel:w,updated:Date.now()});status('Glücksrad-Befehl gespeichert')}catch(e){status(e.message)}finally{wheelBusy=false;renderWheelAdmin()}}
 $('wheelToggle').onclick=()=>{const w=state.wheel||{};wheelWrite({...w,active:!w.active,id:null,ends:0})};
 $('wheelSave').onclick=()=>{const a=weights.map(el=>Number(el.value));if(a.some(n=>!Number.isFinite(n)||n<0||n>100)||!a.some(n=>n>0)){status('Bitte gültige Gewichte eingeben');return}wheelWrite({...state.wheel,weights:a})};
