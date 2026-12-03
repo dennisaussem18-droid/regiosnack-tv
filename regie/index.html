@@ -29,7 +29,7 @@ function renderLiveToggle(){
   w.textContent=on&&kind==='wdr-private'?'■ WDR-Privattest ausschalten':'▶ WDR-Privattest anfordern';
   if(!on){info.textContent='Aus. Bild links, Bahn rechts.';return;}
   const recent=Date.now()-Number(heartbeat.seen||0)<45000;
-  const messages={testLivePicture:'TV bestätigt: Bild und Ton laufen.',testLiveAudio:'TV bestätigt: Normale Tafeln, Ton läuft.',testLiveAwaitAudio:'Am Fernseher einmal „Testton starten“ drücken.',testLiveLoading:'TV lädt das Bild und den Ton.',testLiveSourceError:'Quelle wird am Fernseher nicht abgespielt. Netzwerk und TV-Browser prüfen.',wdrPrivateLocked:'WDR ist noch gesperrt: Am TV oben „WDR-Privattest freigeben“ drücken.'};
+  const messages={testLivePicture:'TV bestätigt: Bild und Ton laufen.',testLiveAudio:'TV bestätigt: Normale Tafeln, Ton läuft.',testLiveAwaitAudio:'Am Fernseher einmal „Testton starten“ drücken.',testLiveLoading:'TV lädt das Bild und den Ton.',testLiveSourceError:'Quelle wird am Fernseher nicht abgespielt. Netzwerk und TV-Browser prüfen.',wdrPrivateLocked:'WDR ist noch gesperrt: Am TV oben „WDR privat starten“ drücken.'};
   info.textContent=recent&&messages[heartbeat.mode]?messages[heartbeat.mode]:'Test angefordert · warte auf Rückmeldung vom TV.';
 }
 async function toggleLiveTest(kind){

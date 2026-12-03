@@ -124,6 +124,7 @@
         return position.image?null:position.regularPhase;
       },
       imageVisible(){return active&&showImage&&playing&&!video.paused;},
+      tryPlayFromUser(){play(true);},
       duck(key,on){
         if(on)locks.add(key);else locks.delete(key);
         video.muted=locks.size>0;

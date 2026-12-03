@@ -2,6 +2,7 @@
   "use strict";
   const doc=win.document;
   const localButton=doc.getElementById("rs-wdr-private-local");
+  const localStatus=doc.getElementById("rs-wdr-local-status");
   const demo={source:new URL("stream-test/test.mp4",doc.baseURI).href,title:"● TESTSIGNAL · REGIOSNACK",loop:true};
   const WDR_URL="https://wdr-live.ard-mcdn.de/wdr/live/hls/de/master.m3u8";
   const HLS_URL="https://cdn.jsdelivr.net/npm/hls.js@1.7.4/dist/hls.min.js";
@@ -19,37 +20,52 @@
     return sdk;
   }
   function playback(video,source,ready,failed){
-    let hls=null,closed=false;
+    let hls=null,closed=false,nativeActive=false,sourceTimer;
     const tracks=video.textTracks;
     const captionsOff=()=>{if(tracks)for(let i=0;i<tracks.length;i++){const t=tracks[i];if((t.kind==="captions"||t.kind==="subtitles")&&t.mode!=="disabled")t.mode="disabled";}};
     tracks?.addEventListener?.("addtrack",captionsOff);
     tracks?.addEventListener?.("change",captionsOff);
     video.addEventListener("loadedmetadata",captionsOff);
     const cleanup=()=>{
-      closed=true;hls?.destroy();
+      closed=true;win.clearTimeout(sourceTimer);hls?.destroy();
       tracks?.removeEventListener?.("addtrack",captionsOff);tracks?.removeEventListener?.("change",captionsOff);
-      video.removeEventListener("loadedmetadata",captionsOff);
+      video.removeEventListener("loadedmetadata",captionsOff);video.removeEventListener("error",nativeError);
+      video.removeEventListener("playing",started);
     };
-    const native=()=>{
+    const nativeCapable=()=>!!video.canPlayType("application/vnd.apple.mpegurl");
+    const started=()=>win.clearTimeout(sourceTimer);
+    const cannotPlay=()=>{if(!closed)failed();};
+    function nativeError(){
+      if(!closed&&nativeActive){nativeActive=false;video.removeEventListener("error",nativeError);startSdk(false);}
+    }
+    function native(){
       if(closed)return;
-      if(video.canPlayType("application/vnd.apple.mpegurl")){video.src=source;captionsOff();ready();}
-      else failed();
-    };
-    hlsSdk().then(Hls=>{
-      if(closed)return;
-      if(!Hls.isSupported()){native();return;}
-      hls=new Hls({enableWorker:false,enableWebVTT:false,enableIMSC1:false,enableCEA708Captions:false,renderTextTracksNatively:false,capLevelToPlayerSize:true,maxBufferLength:12});
-      const englishOff=()=>{
+      if(nativeCapable()){
+        nativeActive=true;video.addEventListener("error",nativeError);
+        video.src=source;captionsOff();ready();
+      }else cannotPlay();
+    }
+    function startSdk(canRevertToNative){
+      hlsSdk().then(Hls=>{
         if(closed)return;
-        const index=hls.audioTracks.findIndex(t=>String(t.name||"").trim().toLowerCase()==="deutsch");
-        if(index!==-1&&hls.audioTrack!==index)hls.audioTrack=index;
-      };
-      hls.subtitleDisplay=false;
-      hls.on(Hls.Events.AUDIO_TRACKS_UPDATED,englishOff);
-      hls.on(Hls.Events.MANIFEST_PARSED,()=>{if(!closed){hls.subtitleTrack=-1;captionsOff();englishOff();ready();}});
-      hls.on(Hls.Events.ERROR,(_,error)=>{if(!closed&&error.fatal)failed();});
-      hls.loadSource(source);hls.attachMedia(video);
-    }).catch(native);
+        if(!Hls.isSupported()){if(canRevertToNative)native();else cannotPlay();return;}
+        hls=new Hls({enableWorker:false,enableWebVTT:false,enableIMSC1:false,enableCEA708Captions:false,renderTextTracksNatively:false,capLevelToPlayerSize:false,startLevel:0,maxBufferLength:12});
+        const selectGerman=()=>{
+          if(closed)return;
+          const index=hls.audioTracks.findIndex(t=>String(t.name||"").trim().toLowerCase()==="deutsch");
+          if(index!==-1&&hls.audioTrack!==index)hls.audioTrack=index;
+        };
+        hls.subtitleDisplay=false;
+        hls.on(Hls.Events.AUDIO_TRACKS_UPDATED,selectGerman);
+        hls.on(Hls.Events.MANIFEST_PARSED,()=>{if(!closed){hls.subtitleTrack=-1;captionsOff();selectGerman();ready();}});
+        hls.on(Hls.Events.ERROR,(_,error)=>{if(!closed&&error.fatal)cannotPlay();});
+        hls.loadSource(source);hls.attachMedia(video);
+      }).catch(()=>{if(canRevertToNative)native();else cannotPlay();});
+    }
+    sourceTimer=win.setTimeout(cannotPlay,25000);
+    video.addEventListener("playing",started);
+    if(/Silk|AFT/i.test(win.navigator?.userAgent||"")&&nativeCapable())native();
+    else startSdk(true);
     return cleanup;
   }
   const own=win.rsLiveStreamController?.attach(win,{remote:true,...demo});
@@ -64,7 +80,7 @@
     const locallyAllowed=authorized&&allowedUntil>now;
     win.rsWdrPrivateLocked=!!(wdr&&!locallyAllowed);
     localButton.hidden=!authorized||(!wdr&&!locallyAllowed);
-    localButton.textContent=locallyAllowed?"WDR-Privattest sperren":"WDR-Privattest freigeben";
+    localButton.textContent=locallyAllowed?"WDR-Privattest stoppen":"WDR privat starten (nur ohne Zuschauer)";
     localButton.setAttribute("aria-pressed",String(locallyAllowed));
     if(!request){own.setRemote(null,now);return;}
     if(wdr){
@@ -73,18 +89,32 @@
     }else if(control.kind==="demo"||control.kind===undefined)own.setRemote(control,now,demo);
     else own.setRemote(null,now);
   }
-  localButton.addEventListener("click",()=>{
-    if(!authorized||!remoteActive(control,Date.now())||control.kind!=="wdr-private")return;
+  localButton.addEventListener("click",event=>{
+    if(event?.isTrusted!==true||!authorized||!remoteActive(control,Date.now())||control.kind!=="wdr-private")return;
     const now=Date.now();
     if(allowedUntil>now){allowedUntil=0;allowedAt=0;}
     else {
-      if(!win.confirm("Nur privat testen: Sind keine Kunden oder Gäste im Sicht- und Hörbereich?"))return;
       allowedAt=now;allowedUntil=now+PRIVATE_TIME;
     }
-    apply(now);win.updateRotation?.();
+    apply(now);win.updateRotation?.();if(allowedUntil>now)own.tryPlayFromUser?.();
   });
   const controlOrigin=own.update;
-  own.update=(now,...args)=>{if((allowedUntil&&now>=allowedUntil)||(control?.until&&now>=control.until))apply(now);return controlOrigin(now,...args);};
+  own.update=(now,...args)=>{
+    if((allowedUntil&&now>=allowedUntil)||(control?.until&&now>=control.until))apply(now);
+    const result=controlOrigin(now,...args);
+    if(localStatus){
+      const on=authorized&&remoteActive(control,now)&&control.kind==="wdr-private";
+      localStatus.hidden=!on;
+      const state=own.state?.();
+      localStatus.textContent=!on?"":allowedUntil<=now?"Privattest wartet auf Start am TV":({
+        "await-audio":"Bitte „Testton starten“ drücken",
+        "source-error":"WDR kann gerade nicht abgespielt werden",
+        "picture":"WDR-Bild und Ton laufen",
+        "audio":"WDR-Ton läuft"
+      }[state]||"WDR lädt …");
+    }
+    return result;
+  };
   win.rsLiveStream=own;
   win.rsSetLiveTest=(value,ok)=>{
     if(value===lastRemote&&ok===lastAuth)return;
