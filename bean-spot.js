@@ -14,12 +14,13 @@
     later(start);
     return {ready:(now,blocked)=>!blocked&&now>=due,later,next:()=>due};
   }
-  const MANUAL_MS=25000;
-  const MANUAL=new Set([...NORMAL,"wunder","fight","camera"]);
+  const MANUAL_MS=45000;
   function freshCommand(value,now,seen){return Number.isSafeInteger(value)&&value>seen&&value>0&&value<=now+5000&&now-value<MANUAL_MS;}
   function blocked(state,manual=false){
-    return !!(state.hidden||state.blank||state.overlay||state.wheel||state.stream||state.reduced||
-      (!manual&&state.remoteMode&&state.remoteMode!=="auto")||!(manual?MANUAL:NORMAL).has(state.mode));
+    if(state.hidden||state.blank||state.overlay||state.wheel)return true;
+    if(manual)return false;
+    return !!(state.stream||state.reduced||
+      (state.remoteMode&&state.remoteMode!=="auto")||!NORMAL.has(state.mode));
   }
   function attach(win){
     const doc=win.document,query=new URLSearchParams(win.location.search);
@@ -29,6 +30,7 @@
     if(!overlay||!face)return;
     const clock=newClock(Date.now()),duration=10000;
     let active=false,stopTimer=null,manualRun=false,seenCommand=0;
+    try{seenCommand=Number(win.sessionStorage?.getItem("rsBeanStarted"))||0;}catch{}
     function finish(){
       if(!active)return;
       active=false;overlay.hidden=true;
@@ -61,7 +63,14 @@
         return;
       }
       const request=win.rsBeanRun;
-      if(freshCommand(request,now,seenCommand)&&!blocked(state,true)&&start(true)){seenCommand=request;return;}
+      const serverNow=now+(Number(win.rsServerTimeOffset)||0);
+      if(freshCommand(request,serverNow,seenCommand)&&!blocked(state,true)&&start(true)){
+        seenCommand=request;
+        try{win.sessionStorage?.setItem("rsBeanStarted",String(request));}catch{}
+        win.rsBeanStarted=request;
+        win.rsReportBeanStart?.();
+        return;
+      }
       if(clock.ready(now,blocked(state)))start();
     },350);
   }

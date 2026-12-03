@@ -17,7 +17,7 @@ $('volume').onclick=()=>send({volume:Number($('vol').value)});
 $('stopradio').onclick=()=>send({stopRadio:Date.now()});
 $('reload').onclick=()=>send({reload:Date.now()});
 $('startRadio').onclick=()=>send({radioStart:Date.now()});$('bahnOn').onclick=()=>send({bahn:true});$('bahnOff').onclick=()=>send({bahn:false});$('blank').onclick=()=>send({blank:true});$('wake').onclick=()=>send({blank:false});$('clearMsg').onclick=$('clearMsgDirect').onclick=()=>send({message:'',until:0,fullscreen:false});$('speak').onclick=()=>{if($('speech').value.trim())send({speech:$('speech').value.trim(),speechAt:Date.now()})};
-let heartbeat={};onAuthStateChanged(auth,u=>{off(ref(db,'tvStatus'));heartbeat={};if(u?.uid===uid)onValue(ref(db,'tvStatus'),s=>{heartbeat=s.val()||{};renderMonitor()},()=>{$('tvdetail').textContent='TV-Status benötigt Firebase-Leserechte.'});});function renderMonitor(){const age=Date.now()-Number(heartbeat.seen||0);renderLiveToggle();renderReviewRun();$('tvstate').textContent=age<45000?'🟢 TV online':'🔴 TV offline / keine Rückmeldung';$('tvdetail').textContent=heartbeat.seen?'Letzter Kontakt: '+new Date(heartbeat.seen).toLocaleTimeString('de-DE')+' · Modus: '+(heartbeat.mode||'auto'):'Noch kein Kontakt';$('ack').textContent=state.updated&&heartbeat.received===state.updated?'✓ Letzter Befehl empfangen (Ausführung nicht geprüft)':'Keine aktuelle Empfangsbestätigung'}setInterval(renderMonitor,3000);
+let heartbeat={};onAuthStateChanged(auth,u=>{off(ref(db,'tvStatus'));heartbeat={};if(u?.uid===uid)onValue(ref(db,'tvStatus'),s=>{heartbeat=s.val()||{};renderMonitor()},()=>{$('tvdetail').textContent='TV-Status benötigt Firebase-Leserechte.'});});function renderMonitor(){const age=Date.now()-Number(heartbeat.seen||0);renderLiveToggle();renderReviewRun();renderBeanFeedback();$('tvstate').textContent=age<45000?'🟢 TV online':'🔴 TV offline / keine Rückmeldung';$('tvdetail').textContent=heartbeat.seen?'Letzter Kontakt: '+new Date(heartbeat.seen).toLocaleTimeString('de-DE')+' · Modus: '+(heartbeat.mode||'auto'):'Noch kein Kontakt';$('ack').textContent=state.updated&&heartbeat.received===state.updated?'✓ Letzter Befehl empfangen (Ausführung nicht geprüft)':'Keine aktuelle Empfangsbestätigung'}setInterval(renderMonitor,3000);
 function liveTestOn(t=state.liveStreamTest){return t?.on===true&&(t.kind==='wdr-private'?t.privateConfirmed===true:Number(t.until)>Date.now());}
 function liveKind(t=state.liveStreamTest){return t?.kind==='wdr-private'?'wdr-private':'demo';}
 function renderLiveToggle(){
@@ -74,6 +74,18 @@ $('reviewRunToggle').onclick=async()=>{
 };
 renderReviewRun();
 
+let beanRequestedAt=0;
+function renderBeanFeedback(){
+  if(!beanRequestedAt)return;
+  const label=$('beanStatus'),age=Date.now()-beanRequestedAt;
+  if(state.updated===beanRequestedAt&&state.beanRun&&heartbeat.beanStarted===state.beanRun){
+    label.textContent='TV bestätigt: RegioBean ist gestartet.';beanRequestedAt=0;
+  }else if(age>48000){
+    label.textContent='Kein Start vom TV bestätigt. Ist der normale TV-Link offen?';beanRequestedAt=0;
+  }else if(heartbeat.received===beanRequestedAt){
+    label.textContent='TV hat den Befehl empfangen. Warte auf den Auftritt …';
+  }
+}
 function renderBeanButton(){
   $('beanNow').disabled=beanBusy||!liveTestLoaded||auth.currentUser?.uid!==uid;
 }
@@ -82,9 +94,12 @@ $('beanNow').onclick=async()=>{
   beanBusy=true;renderBeanButton();
   $('beanStatus').textContent='RegioBean wird angefordert …';
   try{
-    await update(control,{beanRun:serverTimestamp(),updated:Date.now()});
-    $('beanStatus').textContent='Auftritt angefordert. Keine TV-Bestätigung.';
-  }catch(e){$('beanStatus').textContent='Auftritt nicht angefordert: '+e.message;}
+    const now=Date.now();
+    await update(control,{beanRun:serverTimestamp(),updated:now});
+    beanRequestedAt=now;
+    $('beanStatus').textContent='Auftritt angefordert. Warte auf den TV …';
+    renderBeanFeedback();
+  }catch(e){beanRequestedAt=0;$('beanStatus').textContent='Auftritt nicht angefordert: '+e.message;}
   finally{beanBusy=false;renderBeanButton();}
 };
 renderBeanButton();
