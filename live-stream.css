@@ -1,0 +1,6 @@
+#rs-live-panel{position:fixed;inset:auto auto 0 0;width:1px;height:1px;overflow:hidden;pointer-events:none;z-index:9995;opacity:0;background:#100e0d}
+#rs-live-panel video{width:100%;height:100%;object-fit:contain;display:block}
+#rs-live-panel .rs-live-badge{display:none;position:absolute;top:3%;left:3%;color:white;background:#9c1f32;padding:.5em .8em;border-radius:.5em;font:700 clamp(14px,1.4vw,27px) Arial}
+#rs-live-panel.rs-live-visible{inset:0;width:100%;height:100%;opacity:1}
+#rs-live-panel.rs-live-visible .rs-live-badge{display:block}
+#rs-live-unlock[hidden]{display:none}

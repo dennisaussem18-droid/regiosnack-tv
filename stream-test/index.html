@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="de">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RegioSnack TV · Live-Test</title><link rel="stylesheet" href="../live-stream.css">
+<style>
+*{box-sizing:border-box}body{margin:0;color:#fff4db;background:#201613;font:16px system-ui,sans-serif}
+main{width:min(1150px,100%);margin:auto;padding:20px;display:grid;min-height:100vh;gap:14px;grid-template-rows:auto 1fr auto}
+.brand{font-size:clamp(23px,4vw,47px);font-weight:900} .brand span{color:#ffc46e}
+.note{color:#dec6ae;margin:.2rem 0}.screen{position:relative;overflow:hidden;padding:clamp(18px,4.2vw,55px);min-height:240px;border:1px solid #e8ad635d;border-radius:20px;background:radial-gradient(ellipse at 30% 20%,#6b3428,#301d19 78%);display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+.screen h1{font-size:clamp(35px,8vw,95px);margin:0 0 .1em;line-height:1}.screen p{font-size:clamp(17px,3vw,34px);margin:.35em 0;max-width:28ch}
+#rs-live-panel.rs-live-visible{position:absolute;inset:0;pointer-events:none;z-index:5}
+#rs-live-panel .rs-live-badge{top:6%;left:5%;background:#963347} 
+.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+button{color:#201613;background:#ffc36a;border:0;border-radius:10px;font-weight:750;font-size:1rem;padding:10px 15px;cursor:pointer}
+button:disabled{opacity:.55;cursor:default}
+#sound{font-weight:750;color:#ead1ac}
+@media(min-width:650px){main{min-height:580px}.screen{min-height:375px}}
+</style></head>
+<body><main>
+<header><div class="brand">Regio<span>Snack</span> TV</div><p class="note">Teststrecke · Demo statt WDR. Bahnhof-TV bleibt unverändert.</p></header>
+<section class="screen" aria-label="Testanzeige">
+<div id="rs-live-panel"><video id="rs-live-video" playsinline preload="none" loop></video><b class="rs-live-badge" id="rs-live-title"></b></div>
+<h1 id="cardTitle">So wechselt der TV</h1><p id="cardText">Starte den Test. 12 Sekunden Bild mit Ton, dann normale Tafeln mit dem gleichen Ton. Live sind es später 10 Minuten Bild.</p>
+</section>
+<div><div class="actions">
+<button type="button" id="rs-live-unlock">Demo starten / neu starten</button><button type="button" id="announcement" disabled>Bahnansage testen</button>
+<span id="sound" role="status">Bereit</span></div>
+<p class="note">Der leise Testton dient nur zur Kontrolle. Nach 37 Sekunden endet der Test automatisch.</p></div>
+</main><audio id="rs-radio" preload="none"></audio>
+<script src="../live-stream.js"></script>
+<script>
+const demoVideo=document.getElementById('rs-live-video'),startBtn=document.getElementById('rs-live-unlock'),speak=document.getElementById('announcement'),statusEl=document.getElementById('sound');
+const title=document.getElementById('cardTitle'), subtitle=document.getElementById('cardText');
+const cards=[['Speisekarte','☕ Kaffee to go · 2,80 €'],['Bahn','Bahnhof Langerwehe · Abfahrten'],['Werbung','🎄 Frohe Adventszeit bei RegioSnack']];
+let controller,started=0,timer;
+function tick(){
+ if(!controller)return;
+ const now=Date.now(),elapsed=Math.max(0,Math.floor((now-started)/1000));
+ const phase=controller.update(now,12,false,false);
+ const card=cards[Math.floor((phase??0)/4)%cards.length];title.textContent=card[0];subtitle.textContent=card[1];
+ if(elapsed>=37){statusEl.textContent='Test beendet';speak.disabled=true;clearInterval(timer);controller=null;startBtn.hidden=false;return;}
+ const active=!demoVideo.paused;
+ statusEl.textContent=(controller.imageVisible()?'📺 Testbild':'📋 Normale Tafeln')+(active?(demoVideo.muted?' · Ton für Ansage leise':' · Testton läuft'):' · Ton wird geladen')+' · '+elapsed+' s';
+ startBtn.hidden=false;
+}
+startBtn.onclick=()=>{
+ if(controller||!startBtn)return;
+ startBtn.disabled=true;
+ started=Date.now();
+ controller=window.rsLiveStreamController.attach(window,{enabled:true,source:new URL('test.mp4',location.href).href,title:'● LIVE-TEST',startsAt:new Date(started).toISOString(),endsAt:new Date(started+37000).toISOString()},12);
+ if(!controller){statusEl.textContent='Zum Abspielen braucht diese Demo die HTTPS-Testseite.';startBtn.disabled=false;return;}
+ controller.setVolume(.52);speak.disabled=false;tick();
+ setTimeout(()=>{if(!demoVideo.paused)startBtn.disabled=true;else startBtn.disabled=false;},1200);
+ timer=setInterval(()=>{tick();if(!controller)startBtn.disabled=false;},180);
+};
+speak.onclick=()=>{
+ if(!controller)return;
+ const active=controller;active.duck('test-announcement',true);let resumed=false;
+ const finish=()=>{if(resumed)return;resumed=true;active.duck('test-announcement',false);tick();};
+ if('speechSynthesis' in window){const voice=new SpeechSynthesisUtterance('Testdurchsage. Nächster Zug ab Langerwehe.');voice.lang='de-DE';voice.onend=voice.onerror=finish;speechSynthesis.speak(voice);}
+ setTimeout(finish,2600);tick();
+};
+</script></body></html>
