@@ -1,4 +1,42 @@
-#rs-bean-spot{position:fixed;inset:0;display:grid;place-items:center;z-index:9996;background:#170f12;pointer-events:none;overflow:hidden}
-#rs-bean-spot[hidden],#rs-bean-replay[hidden]{display:none}
-#rs-bean-video{width:100%;height:100%;object-fit:contain;display:block}
-#rs-bean-replay{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:9997;padding:.7em 1em;color:#3a201d;background:#ffdea0;border:1px solid #fff4d8;border-radius:.5em;font:700 1rem Arial}
+#rs-bean-spot{--bean-time:10s;position:fixed;inset:0;z-index:9996;pointer-events:none;overflow:hidden}
+#rs-bean-spot[hidden]{display:none}
+.rs-bean-walk{position:absolute;left:1.6vw;bottom:14%;width:clamp(185px,24vw,570px);animation:rs-bean-walk var(--bean-time) both;transform:translateX(-118%)}
+.rs-bean-body{position:relative;width:100%;transform-origin:50% 87%;animation:rs-bean-look var(--bean-time) both}
+.rs-bean-face{display:block;width:100%;height:auto;filter:drop-shadow(0 8px 8px #000b)}
+.rs-bean-sign{position:absolute;z-index:1;left:4%;bottom:16%;width:92%;box-sizing:border-box;padding:.39em .25em .42em;border:.14em solid #a36939;border-radius:.58em;background:linear-gradient(155deg,#fff3d4,#f3d298);color:#4a261e;text-align:center;font:800 clamp(16px,2.25vw,52px)/1.08 system-ui,sans-serif;box-shadow:0 .25em .45em #0009,inset 0 0 0 .07em #fff7e2;transform:translate(-3%,25%) rotate(-12deg);animation:rs-bean-sign var(--bean-time) both}
+.rs-bean-sign strong{display:block;color:inherit;font-weight:900;white-space:nowrap}
+.rs-bean-sign::before,.rs-bean-sign::after{content:"";position:absolute;top:31%;width:10%;height:43%;border:1px solid #a06539;border-radius:56% 44% 50% 50%;background:radial-gradient(ellipse at 38% 30%,#edbb80,#cc894c 70%);box-shadow:0 2px 3px #603c2766}
+.rs-bean-sign::before{left:-6%;transform:rotate(-25deg)}
+.rs-bean-sign::after{right:-6%;transform:rotate(25deg)}
+@keyframes rs-bean-walk{
+ 0%{transform:translate3d(-118%,0,0)}
+ 5%{transform:translate3d(-40%,0,0);animation-timing-function:ease-in-out}
+ 10%,28%{transform:translate3d(-38%,0,0)}
+ 32%{transform:translate3d(-27%,-3%,0)}
+ 36%{transform:translate3d(-14%,0,0)}
+ 40%{transform:translate3d(7%,-3%,0)}
+ 44%{transform:translate3d(25%,0,0)}
+ 48%,83%{transform:translate3d(32%,0,0)}
+ 87%{transform:translate3d(12%,-2%,0)}
+ 91%{transform:translate3d(-15%,0,0)}
+ 95%{transform:translate3d(-48%,-2%,0)}
+ 100%{transform:translate3d(-118%,0,0)}
+}
+@keyframes rs-bean-look{
+ 0%,6%{transform:perspective(620px) rotateY(0deg) rotate(0deg)}
+ 11%,15%{transform:perspective(620px) rotateY(28deg) rotate(8deg)}
+ 20%,24%{transform:perspective(620px) rotateY(-29deg) rotate(-8deg)}
+ 28%{transform:perspective(620px) rotateY(6deg) rotate(5deg)}
+ 32%,40%{transform:rotate(4deg)}
+ 36%,44%{transform:rotate(-4deg)}
+ 48%,83%{transform:rotate(0)}
+ 87%,95%{transform:rotate(-4deg)}
+ 91%{transform:rotate(4deg)}
+}
+@keyframes rs-bean-sign{
+ 0%,28%{transform:translate(-5%,26%) rotate(-16deg)}
+ 32%,40%{transform:translate(1%,21%) rotate(5deg)}
+ 36%,44%{transform:translate(-1%,21%) rotate(-5deg)}
+ 49%,82%{transform:translate(0,-29%) rotate(-3deg)}
+ 88%,100%{transform:translate(-5%,26%) rotate(-13deg)}
+}

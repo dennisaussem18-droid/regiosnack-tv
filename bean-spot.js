@@ -22,39 +22,26 @@
     const doc=win.document,query=new URLSearchParams(win.location.search);
     const preview=query.get("preview")==="bean";
     if(query.has("monitor")||(!preview&&query.has("preview")))return;
-    const overlay=doc.getElementById("rs-bean-spot"),v=doc.getElementById("rs-bean-video");
-    if(!overlay||!v)return;
-    const clock=newClock(Date.now());
-    let active=false,startedAt=0,displayedAt=0;
-    v.muted=true;
+    const overlay=doc.getElementById("rs-bean-spot"),face=overlay?.querySelector(".rs-bean-face");
+    if(!overlay||!face)return;
+    const clock=newClock(Date.now()),duration=10000;
+    let active=false,stopTimer=null;
     function finish(){
       if(!active)return;
-      active=false;displayedAt=0;overlay.hidden=true;
-      v.pause();v.removeAttribute("src");v.load();
+      active=false;overlay.hidden=true;
+      win.clearTimeout(stopTimer);
       clock.later(Date.now());
+      if(preview)win.setTimeout(start,1100);
     }
-    function start(now){
-      if(active)return;
-      active=true;startedAt=now;displayedAt=0;
-      v.loop=preview;
-      v.src="regiobean-auftritt.mp4?v=1";
-      try{Promise.resolve(v.play()).catch(finish);}catch{finish();}
+    function start(){
+      if(active||!face.complete||!face.naturalWidth)return;
+      active=true;
+      overlay.hidden=false;
+      stopTimer=win.setTimeout(finish,duration);
     }
-    v.addEventListener("playing",()=>{
-      if(active){displayedAt=Date.now();overlay.hidden=false;}
-    });
-    v.addEventListener("ended",finish);
-    v.addEventListener("error",finish);
     if(preview){
-      start(Date.now());
-      const btn=doc.getElementById("rs-bean-replay");
-      function hint(){if(btn)btn.hidden=active;}
-      if(btn){
-        btn.hidden=false;btn.onclick=()=>{start(Date.now());hint();};
-        v.addEventListener("playing",hint);
-        v.addEventListener("error",hint);
-        win.setInterval(hint,500);
-      }
+      if(face.complete)start();
+      else face.addEventListener("load",start,{once:true});
       return;
     }
     win.setInterval(()=>{
@@ -66,10 +53,10 @@
         reduced:win.matchMedia?.("(prefers-reduced-motion: reduce)").matches
       });
       if(active){
-        if(busy||(!displayedAt&&now-startedAt>5000)||(displayedAt&&now-displayedAt>8000))finish();
+        if(busy)finish();
         return;
       }
-      if(clock.ready(now,busy))start(now);
+      if(clock.ready(now,busy))start();
     },350);
   }
   return {MIN_MS,MAX_MS,newClock,blocked,attach};

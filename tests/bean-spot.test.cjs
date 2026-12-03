@@ -23,3 +23,24 @@ test("due appearance waits until ordinary screen time is available",()=>{
  assert.equal(clock.ready(MIN_MS,true),false);
  assert.equal(clock.ready(MIN_MS+5000,false),true);
 });
+test("an appearance is a transparent overlay and leaves normal TV mode untouched",()=>{
+ const {attach}=require("../bean-spot.js");
+ const realNow=Date.now;
+ let now=100; Date.now=()=>now;
+ try {
+  const face={complete:true,naturalWidth:512};
+  const layer={hidden:true,querySelector:()=>face};
+  let check,done;
+  const doc={hidden:false,getElementById:(id)=>id==="rs-bean-spot"?layer:null};
+  const tv={document:doc,location:{search:""},rsActualMode:"menu",rsRemoteMode:"auto",
+   setInterval(fn){check=fn},setTimeout(fn,ms){assert.equal(ms,10000);done=fn;return 1},
+   clearTimeout(){done=null}};
+  attach(tv); now+=MAX_MS;check();
+  assert.equal(layer.hidden,false);
+  tv.rsActualMode="coffee";check();assert.equal(layer.hidden,false);
+  done();assert.equal(layer.hidden,true);
+  assert.equal(tv.rsActualMode,"coffee");
+  now+=MAX_MS;check();assert.equal(layer.hidden,false);
+  tv.rsActualMode="reviews";check();assert.equal(layer.hidden,true);
+ } finally { Date.now=realNow }
+});
