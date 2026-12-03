@@ -31,6 +31,21 @@
     if(!panel||!video||!button||!badge||!radio)return null;
     badge.textContent=cfg.title;
     let active=false,showImage=false,playing=false,needsGesture=false,resumeRadio=false,attempt=null,session=0,lastRetry=-Infinity;
+    let loadAdapter=null, loopOverride=null, disposal=null, loadId=0, mediaReady=true, mediaError=false, lastLoad=-Infinity;
+    function cleanup(){loadId++;if(disposal){disposal();disposal=null;}}
+    function openMedia(now){
+      cleanup();mediaReady=false;mediaError=false;lastLoad=now;
+      const id=loadId;
+      if(loopOverride!==null)video.loop=loopOverride;
+      if(!loadAdapter){video.src=cfg.source;mediaReady=true;return;}
+      try{
+        disposal=loadAdapter(video,cfg.source,()=>{
+          if(active&&id===loadId){mediaReady=true;mediaError=false;draw();}
+        },()=>{
+          if(active&&id===loadId){mediaReady=false;mediaError=true;playing=false;draw();}
+        });
+      }catch{mediaError=true;}
+    }
     const locks=new Set();
     function draw(){
       panel.classList.toggle("rs-live-visible",active&&showImage&&playing&&!video.paused);
@@ -38,18 +53,18 @@
     }
     function stop(){
       if(!active)return;
-      active=false;playing=false;needsGesture=false;session++;attempt=null;lastRetry=-Infinity;
+      active=false;playing=false;needsGesture=false;session++;attempt=null;lastRetry=-Infinity;cleanup();mediaError=false;
       video.pause();video.removeAttribute("src");video.load();
       const resume=resumeRadio;resumeRadio=false;
       if(resume)radio.play().catch(()=>{});
       draw();
     }
-    function start(){
+    function start(now){
       if(active)return;
-      active=true;playing=false;needsGesture=false;video.src=cfg.source;
+      active=true;playing=false;needsGesture=false;badge.textContent=cfg.title;openMedia(now);
     }
     function play(gesture){
-      if(!active||attempt||(!gesture&&needsGesture))return;
+      if(!active||!mediaReady||attempt||(!gesture&&needsGesture))return;
       const token=session;
       lastRetry=Date.now();
       let pending;
@@ -71,7 +86,7 @@
       video.addEventListener(ev,()=>{playing=false;draw();});
     }
     return {
-      setRemote(value,now=Date.now()){
+      setRemote(value,now=Date.now(),settings=raw){
         if(!remote)return;
         const since=Number(value?.since),requestedUntil=Number(value?.until);
         const until=Math.min(requestedUntil,since+60*60*1000);
@@ -81,25 +96,29 @@
           cfg=normalize({...raw,enabled:false});
           return;
         }
-        if(cfg.enabled&&cfg.start===since&&cfg.end===until)return;
+        const wanted=normalize({...settings,enabled:true,startsAt:new Date(since).toISOString(),endsAt:new Date(until).toISOString()});
+        const adapter=typeof settings.adapter==="function"?settings.adapter:null;
+        const loop=typeof settings.loop==="boolean"?settings.loop:null;
+        if(cfg.enabled&&cfg.start===since&&cfg.end===until&&cfg.source===wanted.source&&loadAdapter===adapter&&loopOverride===loop)return;
         stop();
-        cfg=normalize({...raw,enabled:true,startsAt:new Date(since).toISOString(),endsAt:new Date(until).toISOString()});
+        cfg=wanted;loadAdapter=adapter;loopOverride=loop;
       },
       state(){
         if(!active)return "off";
         if(needsGesture)return "await-audio";
+        if(mediaError)return "source-error";
         if(!playing||video.paused)return "loading";
         return showImage?"picture":"audio";
       },
       update(now,ordinarySeconds,suppressPicture,blank){
         const position=slot(cfg,now,ordinarySeconds,pictureSeconds);
         if(!position||blank){stop();return position?.regularPhase??null;}
-        start();
+        start(now);
         showImage=position.image&&!suppressPicture;
-        if((video.paused||video.ended||video.error)&&now-lastRetry>15000&&!needsGesture){
-          if(video.ended||video.error)video.src=cfg.source;
-          play(false);
+        if((mediaError||video.error||video.ended)&&now-lastLoad>15000&&!needsGesture){
+          openMedia(now);
         }
+        if(mediaReady&&video.paused&&now-lastRetry>15000&&!needsGesture)play(false);
         draw();
         // Keep the normal rotation running when audio is blocked or the stream is loading.
         return position.image?null:position.regularPhase;
