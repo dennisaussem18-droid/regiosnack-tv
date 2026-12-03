@@ -14,9 +14,12 @@
     later(start);
     return {ready:(now,blocked)=>!blocked&&now>=due,later,next:()=>due};
   }
-  function blocked(state){
+  const MANUAL_MS=25000;
+  const MANUAL=new Set([...NORMAL,"wunder","fight","camera"]);
+  function freshCommand(value,now,seen){return Number.isSafeInteger(value)&&value>seen&&value>0&&value<=now+5000&&now-value<MANUAL_MS;}
+  function blocked(state,manual=false){
     return !!(state.hidden||state.blank||state.overlay||state.wheel||state.stream||state.reduced||
-      (state.remoteMode&&state.remoteMode!=="auto")||!NORMAL.has(state.mode));
+      (!manual&&state.remoteMode&&state.remoteMode!=="auto")||!(manual?MANUAL:NORMAL).has(state.mode));
   }
   function attach(win){
     const doc=win.document,query=new URLSearchParams(win.location.search);
@@ -25,7 +28,7 @@
     const overlay=doc.getElementById("rs-bean-spot"),face=overlay?.querySelector(".rs-bean-face");
     if(!overlay||!face)return;
     const clock=newClock(Date.now()),duration=10000;
-    let active=false,stopTimer=null;
+    let active=false,stopTimer=null,manualRun=false,seenCommand=0;
     function finish(){
       if(!active)return;
       active=false;overlay.hidden=true;
@@ -33,11 +36,12 @@
       clock.later(Date.now());
       if(preview)win.setTimeout(start,1100);
     }
-    function start(){
-      if(active||!face.complete||!face.naturalWidth)return;
-      active=true;
+    function start(manual=false){
+      if(active||!face.complete||!face.naturalWidth)return false;
+      active=true;manualRun=manual===true;
       overlay.hidden=false;
       stopTimer=win.setTimeout(finish,duration);
+      return true;
     }
     if(preview){
       if(face.complete)start();
@@ -46,18 +50,20 @@
     }
     win.setInterval(()=>{
       const now=Date.now(),stream=win.rsLiveStream?.state();
-      const busy=blocked({
+      const state={
         hidden:doc.hidden,blank:win.rsRemoteBlank,overlay:win.rsOtherOverlayActive,
         wheel:doc.getElementById("christmasWheel")?.classList.contains("on"),
         stream:stream&&stream!=="off",mode:win.rsActualMode,remoteMode:win.rsRemoteMode,
         reduced:win.matchMedia?.("(prefers-reduced-motion: reduce)").matches
-      });
+      };
       if(active){
-        if(busy)finish();
+        if(blocked(state,manualRun))finish();
         return;
       }
-      if(clock.ready(now,busy))start();
+      const request=win.rsBeanRun;
+      if(freshCommand(request,now,seenCommand)&&!blocked(state,true)&&start(true)){seenCommand=request;return;}
+      if(clock.ready(now,blocked(state)))start();
     },350);
   }
-  return {MIN_MS,MAX_MS,newClock,blocked,attach};
+  return {MIN_MS,MAX_MS,newClock,blocked,freshCommand,attach};
 });

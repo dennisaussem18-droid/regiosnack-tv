@@ -44,3 +44,22 @@ test("an appearance is a transparent overlay and leaves normal TV mode untouched
   tv.rsActualMode="reviews";check();assert.equal(layer.hidden,true);
  } finally { Date.now=realNow }
 });
+test("Regie requests one non-repeating appearance on an ordinary pinned page",()=>{
+ const {attach}=require("../bean-spot.js");
+ const realNow=Date.now;
+ let now=100; Date.now=()=>now;
+ try {
+  const face={complete:true,naturalWidth:512},layer={hidden:true,querySelector:()=>face};
+  let check,done;
+  const document={hidden:false,getElementById:(id)=>id==="rs-bean-spot"?layer:null};
+  const tv={document,location:{search:""},rsActualMode:"reviews",rsRemoteMode:"auto",rsBeanRun:100,
+   setInterval(fn){check=fn},setTimeout(fn){done=fn;return 1},clearTimeout(){done=null}};
+  attach(tv);check();assert.equal(layer.hidden,true);
+  tv.rsActualMode="menu";tv.rsRemoteMode="menu";check();assert.equal(layer.hidden,false);
+  check();assert.equal(layer.hidden,false);
+  done();check();assert.equal(layer.hidden,true);
+  now=40000;tv.rsBeanRun=200;check();assert.equal(layer.hidden,true);
+  tv.rsBeanRun=now;check();assert.equal(layer.hidden,false);
+  tv.rsRemoteBlank=true;check();assert.equal(layer.hidden,true);
+ } finally { Date.now=realNow }
+});
