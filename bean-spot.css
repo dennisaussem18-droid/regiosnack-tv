@@ -1,6 +1,6 @@
 #rs-bean-spot{--bean-time:10s;position:fixed;inset:0;z-index:9996;pointer-events:none;overflow:hidden}
 #rs-bean-spot[hidden]{display:none}
-.rs-bean-walk{position:absolute;left:1.6vw;bottom:14%;width:clamp(185px,24vw,570px);animation:rs-bean-walk var(--bean-time) both;transform:translateX(-118%)}
+.rs-bean-walk{--bean-width:clamp(185px,24vw,570px);--bean-center:calc(48.4vw - var(--bean-width) * .5);position:absolute;left:1.6vw;bottom:max(8%,calc(50% - var(--bean-width) * .5));width:var(--bean-width);animation:rs-bean-walk var(--bean-time) both;transform:translateX(-118%)}
 .rs-bean-body{position:relative;width:100%;transform-origin:50% 87%;animation:rs-bean-look var(--bean-time) both}
 .rs-bean-face{display:block;width:100%;height:auto;filter:drop-shadow(0 8px 8px #000b)}
 .rs-bean-sign{position:absolute;z-index:1;left:4%;bottom:16%;width:92%;box-sizing:border-box;padding:.39em .25em .42em;border:.14em solid #a36939;border-radius:.58em;background:linear-gradient(155deg,#fff3d4,#f3d298);color:#4a261e;text-align:center;font:800 clamp(16px,2.25vw,52px)/1.08 system-ui,sans-serif;box-shadow:0 .25em .45em #0009,inset 0 0 0 .07em #fff7e2;transform:translate(-3%,25%) rotate(-12deg);animation:rs-bean-sign var(--bean-time) both}
@@ -12,14 +12,14 @@
  0%{transform:translate3d(-118%,0,0)}
  5%{transform:translate3d(-40%,0,0);animation-timing-function:ease-in-out}
  10%,28%{transform:translate3d(-38%,0,0)}
- 32%{transform:translate3d(-27%,-3%,0)}
- 36%{transform:translate3d(-14%,0,0)}
- 40%{transform:translate3d(7%,-3%,0)}
- 44%{transform:translate3d(25%,0,0)}
- 48%,83%{transform:translate3d(32%,0,0)}
- 87%{transform:translate3d(12%,-2%,0)}
- 91%{transform:translate3d(-15%,0,0)}
- 95%{transform:translate3d(-48%,-2%,0)}
+ 32%{transform:translate3d(calc(var(--bean-center) * .20 - 30.4%),-3%,0)}
+ 36%{transform:translate3d(calc(var(--bean-center) * .43 - 21.7%),0,0)}
+ 40%{transform:translate3d(calc(var(--bean-center) * .66 - 12.9%),-3%,0)}
+ 44%{transform:translate3d(calc(var(--bean-center) * .87 - 4.9%),0,0)}
+ 48%,83%{transform:translate3d(var(--bean-center),0,0)}
+ 87%{transform:translate3d(calc(var(--bean-center) * .72 - 12%),-2%,0)}
+ 91%{transform:translate3d(calc(var(--bean-center) * .40 - 27%),0,0)}
+ 95%{transform:translate3d(calc(var(--bean-center) * .12 - 54%),-2%,0)}
  100%{transform:translate3d(-118%,0,0)}
 }
 @keyframes rs-bean-look{
