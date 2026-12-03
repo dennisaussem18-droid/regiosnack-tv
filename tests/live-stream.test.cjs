@@ -76,7 +76,9 @@ test('remote test defaults to off, can be switched on/off, and expires',async()=
  assert.equal(i.imageVisible(),true);assert.equal(v.src,raw.source);assert.equal(i.state(),'picture');
  i.update(cfg.start+600000,1560,false,false);
  assert.equal(i.imageVisible(),false);assert.equal(i.state(),'audio');assert.equal(v.paused,false);
- i.setRemote({on:false},cfg.start+600000);await settle();
+ i.update(cfg.start+2160000,1560,false,false);
+ assert.equal(i.state(),'picture');assert.equal(v.plays,1);assert.equal(v.src,raw.source);
+ i.setRemote({on:false},cfg.start+2160000);await settle();
  assert.equal(v.src,undefined);assert.equal(v.paused,true);assert.equal(i.state(),'off');assert.equal(r.paused,false);
 });
 test('remote schedule rejects expired or malformed controls and caps runtime',async()=>{

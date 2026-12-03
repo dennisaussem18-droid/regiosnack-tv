@@ -7,7 +7,7 @@
   const WDR_URL="https://wdr-live.ard-mcdn.de/wdr/live/hls/de/master.m3u8";
   const HLS_URL="https://cdn.jsdelivr.net/npm/hls.js@1.7.4/dist/hls.min.js";
   const HLS_SRI="sha384-p9vgU/7IYJWd3I4STrtqxqR/2cAQlhIX7D/HrTnIMEjjcUox165b7se7sxmm3zDg";
-  const PRIVATE_TIME=20*60*1000;
+  const PRIVATE_TIME=60*60*1000;
   let sdk=null,allowedAt=0,allowedUntil=0,authorized=false,control=null;
   function hlsSdk(){
     if(win.Hls)return Promise.resolve(win.Hls);
@@ -75,11 +75,12 @@
   if(!own||!localButton)return;
   const privateSource={source:WDR_URL,title:"● WDR FERNSEHEN · PRIVATTEST",loop:false,holdPicture:true,adapter:playback};
   const remoteActive=(value,now)=>value?.on===true&&Number.isSafeInteger(value.since)&&Number.isSafeInteger(value.until)&&value.since>0&&value.since<=now+10000&&value.until>now;
-  let lastRemote=undefined,lastAuth=undefined,wasRequested=false;
+  let lastRemote=undefined,lastAuth=undefined,requestSince=0;
   function apply(now=Date.now()){
     const request=authorized&&remoteActive(control,now),wdr=request&&control.kind==="wdr-private";
-    if(!authorized||(wasRequested&&!wdr)){allowedAt=0;allowedUntil=0;}
-    wasRequested=wdr;
+    const nextSince=wdr?control.since:0;
+    if(!authorized||nextSince!==requestSince){allowedAt=0;allowedUntil=0;}
+    requestSince=nextSince;
     const locallyAllowed=authorized&&allowedUntil>now;
     win.rsWdrPrivateLocked=!!(wdr&&!locallyAllowed);
     localButton.hidden=!authorized||(!wdr&&!locallyAllowed);
