@@ -1,6 +1,6 @@
 (function(win){
   "use strict";
-  const doc=win.document, query=new URLSearchParams(win.location.search);
+  const doc=win.document;
   const localButton=doc.getElementById("rs-wdr-private-local");
   const demo={source:new URL("stream-test/test.mp4",doc.baseURI).href,title:"● TESTSIGNAL · REGIOSNACK",loop:true};
   const WDR_URL="https://wdr-live.ard-mcdn.de/wdr/live/hls/de/master.m3u8";
@@ -54,7 +54,6 @@
   }
   const own=win.rsLiveStreamController?.attach(win,{remote:true,...demo});
   if(!own||!localButton)return;
-  const onPrivatePage=query.get("wdrtest")==="1";
   const privateSource={source:WDR_URL,title:"● WDR FERNSEHEN · PRIVATTEST",loop:false,adapter:playback};
   const remoteActive=(value,now)=>value?.on===true&&Number.isSafeInteger(value.since)&&Number.isSafeInteger(value.until)&&value.since>0&&value.since<=now+10000&&value.until>now;
   let lastRemote=undefined,lastAuth=undefined,wasRequested=false;
@@ -62,9 +61,9 @@
     const request=authorized&&remoteActive(control,now),wdr=request&&control.kind==="wdr-private";
     if(!authorized||(wasRequested&&!wdr)){allowedAt=0;allowedUntil=0;}
     wasRequested=wdr;
-    const locallyAllowed=authorized&&onPrivatePage&&allowedUntil>now;
+    const locallyAllowed=authorized&&allowedUntil>now;
     win.rsWdrPrivateLocked=!!(wdr&&!locallyAllowed);
-    localButton.hidden=!onPrivatePage||!authorized;
+    localButton.hidden=!authorized||(!wdr&&!locallyAllowed);
     localButton.textContent=locallyAllowed?"WDR-Privattest sperren":"WDR-Privattest freigeben";
     localButton.setAttribute("aria-pressed",String(locallyAllowed));
     if(!request){own.setRemote(null,now);return;}
@@ -75,7 +74,7 @@
     else own.setRemote(null,now);
   }
   localButton.addEventListener("click",()=>{
-    if(!onPrivatePage||!authorized)return;
+    if(!authorized||!remoteActive(control,Date.now())||control.kind!=="wdr-private")return;
     const now=Date.now();
     if(allowedUntil>now){allowedUntil=0;allowedAt=0;}
     else {

@@ -13,13 +13,15 @@ function fixture(search,confirmed=true){
  return {win,clicks,b,now,peek:()=>observed,scripts:()=>scriptLoads,advance(n){now+=n;own.update(now);}};
 }
 const request=(f,kind='wdr-private')=>({on:true,kind,since:f.now,until:f.now+60*60*1000});
-test('standard TV page stays blocked even with remote command and attempted local click',()=>{
+test('standard TV page stays blocked after remote command until explicit local consent',()=>{
  const f=fixture('');
- f.win.rsSetLiveTest(request(f),true);f.clicks.click();
- assert.equal(f.b.hidden,true);assert.equal(f.win.rsWdrPrivateLocked,true);assert.equal(f.peek().value,null);assert.equal(f.scripts(),0);
+ f.win.rsSetLiveTest(null,true);f.clicks.click();
+ assert.equal(f.b.hidden,true);assert.equal(f.peek().value,null);
+ f.win.rsSetLiveTest(request(f),true);
+ assert.equal(f.b.hidden,false);assert.equal(f.win.rsWdrPrivateLocked,true);assert.equal(f.peek().value,null);assert.equal(f.scripts(),0);
 });
-test('special page requires both TV sign-in and local approval; later stops on command',()=>{
- const f=fixture('?wdrtest=1');
+test('normal page requires both TV sign-in and local approval; later stops on command',()=>{
+ const f=fixture('');
  const r=request(f);
  f.win.rsSetLiveTest(r,false);f.clicks.click();
  assert.equal(f.peek().value,null);
@@ -34,14 +36,14 @@ test('special page requires both TV sign-in and local approval; later stops on c
  f.win.rsSetLiveTest({...r},true);assert.equal(f.peek().value,null);
 });
 test('declining private check leaves WDR off; existing demo remains same-origin',()=>{
- const f=fixture('?wdrtest=1',false);
+ const f=fixture('',false);
  f.win.rsSetLiveTest(request(f),true);f.clicks.click();
  assert.equal(f.peek().value,null);
  f.win.rsSetLiveTest({...request(f,'demo'),source:'https://untrusted.test/'},true);
  assert.equal(f.peek().config.source,'https://example.test/tv/stream-test/test.mp4');
 });
 test('local key expires even while requested by Regie',()=>{
- const f=fixture('?wdrtest=1');
+ const f=fixture('');
  f.win.rsSetLiveTest(request(f),true);f.clicks.click();f.advance(20*60*1000+1);
  assert.equal(f.win.rsWdrPrivateLocked,true);assert.equal(f.peek().value,null);
 });
