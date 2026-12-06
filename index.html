@@ -198,17 +198,18 @@ header{display:flex;align-items:center;justify-content:space-between;padding:0 1
     }finally{clearTimeout(timeout);}
   });
   const demo=preview.get("preview")==="schaffner";
-  if(preview.has("monitor")||(!demo&&preview.has("preview")))return;
+  if(!demo&&preview.has("preview"))return;
+  const seenKey=preview.has("monitor")?"rsConductorTrainsMonitor":"rsConductorTrains";
   const layer=doc.getElementById("rs-conductor"),face=layer.querySelector("img");
   const glyph=doc.getElementById("rs-conductor-glyph"),top=doc.getElementById("rs-conductor-top"),
         to=doc.getElementById("rs-conductor-to");
   let active=false,reading=false,lastSeen={};
-  try{const x=JSON.parse(win.sessionStorage.getItem("rsConductorTrains")||"{}");if(x&&typeof x==="object"&&!Array.isArray(x))lastSeen=x;}catch{}
+  try{const x=JSON.parse(win.sessionStorage.getItem(seenKey)||"{}");if(x&&typeof x==="object"&&!Array.isArray(x))lastSeen=x;}catch{}
   const now=Date.now,hours=readHours(doc);
   const remember=(id)=>{
     lastSeen=Object.fromEntries(Object.entries(lastSeen).filter(([,at])=>Number.isFinite(at)&&now()-at<6*3600000));
     lastSeen[id]=now();
-    try{win.sessionStorage.setItem("rsConductorTrains",JSON.stringify(lastSeen));}catch{}
+    try{win.sessionStorage.setItem(seenKey,JSON.stringify(lastSeen));}catch{}
   };
   function blocked(){
     const bean=doc.getElementById("rs-bean-spot");
