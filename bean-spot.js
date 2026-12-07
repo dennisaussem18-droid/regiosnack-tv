@@ -93,7 +93,7 @@
     win.setInterval(()=>{
       const now=Date.now(),stream=win.rsLiveStream?.state();
       const state={
-        hidden:doc.hidden,blank:win.rsRemoteBlank,overlay:win.rsOtherOverlayActive,
+        hidden:doc.hidden,blank:win.rsRemoteBlank,overlay:win.rsOtherOverlayActive||win.rsPercentBeanVisible,
         wheel:doc.getElementById("christmasWheel")?.classList.contains("on"),
         stream:stream&&stream!=="off",mode:win.rsActualMode,remoteMode:win.rsRemoteMode,
         reduced:win.matchMedia?.("(prefers-reduced-motion: reduce)").matches
