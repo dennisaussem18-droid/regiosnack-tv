@@ -193,6 +193,7 @@ function renderPct(){
      const g=document.createElement('optgroup');g.label=category;
      const isRolls=/belegte brötchen/i.test(category),isCrepe=/crêpes/i.test(category);
      if(isRolls&&!list.some(n=>/^belegte brötchen$/i.test(n)))g.append(new Option('Alle belegten Brötchen','Belegte Brötchen'));
+     if(isCrepe&&!list.some(n=>/^crêpes$/i.test(n)))g.append(new Option('Alle Crêpes','Crêpes'));
      for(const name of new Set(list)){
        const prefix=isRolls&&!/brötchen/i.test(name)?'Belegte Brötchen · ':isCrepe&&!/crêpe/i.test(name)?'Crêpes · ':'';
        if((prefix+name).length<=110)g.append(new Option(name,prefix+name));
