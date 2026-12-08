@@ -5,7 +5,20 @@
 <p class="notice" role="status" id="message">Verbindung wird geprüft …</p>
 <button type="button" id="login" hidden>Mit Google anmelden</button>
 <section id="admin" hidden>
-<div class="notice"><div class="row"><h2>Bestellannahme</h2><button class="secondary" id="logout">Abmelden</button></div><p id="acceptState"></p><form id="open"><label for="hours">Letzte Abholzeit heute, Ortszeit</label><input id="hours" type="time" required><p class="muted small">Aktivierbar für maximal 8 Stunden, nur für Artikel mit geprüften Angaben.</p><div class="admin-buttons"><button id="activate">Bestellannahme öffnen</button><button type="button" class="secondary" id="pause">Jetzt pausieren</button></div></form></div>
+<div class="notice"><div class="row"><h2>Bestellannahme</h2><button class="secondary" id="logout">Abmelden</button></div><p id="acceptState"></p><form id="open"><label for="hours">Letzte Abholzeit heute, Ortszeit</label><input id="hours" type="time" required><p class="muted small">Aktivierbar für maximal 8 Stunden, nur für Artikel mit geprüften Angaben.</p><div class="admin-buttons"><button id="activate">Bestellannahme öffnen</button><button type="button" class="secondary" id="pause">Jetzt pausieren</button></div></form><hr><h3>Nächste Abholzeit</h3><div class="row"><label for="nextDay">Datum<input id="nextDay" type="date"></label><label for="nextTime">Uhrzeit<input id="nextTime" type="time"></label></div><div class="admin-buttons"><button id="suggest" type="button" class="secondary">Abholzeit vorschlagen</button><button id="setNext" type="button">Abholzeit speichern</button></div><p id="nextState" class="muted small"></p></div>
 <section class="notice"><h2>Neue & offene Bestellungen</h2><p class="muted">Zahlung vor Ort. Diese Ansicht aktualisiert sich automatisch.</p><div id="orders" aria-live="polite"></div><details><summary>Abgeholt / abgelehnt</summary><div id="history"></div></details></section>
-<details class="notice"><summary><strong>Produkte freigeben</strong></summary><p class="muted small">Überprüfe Preis und Produkt. Trage die tatsächlichen Pflichtangaben ein, insbesondere Allergene; keine Schätzungen. Ein leerer Eintrag nimmt den Artikel aus dem Shop. Nur bei pausierter Bestellannahme bearbeiten.</p><div id="editMenu"></div></details>
+<details class="notice"><summary><strong>Produkte, Preise, Rabatte und Menüs</strong></summary>
+<p class="muted small">Nicht freigegebene Artikel erscheinen nicht im Shop. Prüfe Preis, Inhalt und Pflichtangaben anhand deiner Zutaten und Lieferanten.</p>
+<label for="product">Artikel auswählen</label><select id="product"></select>
+<form id="productForm">
+<label for="productName">Name</label><input id="productName" maxlength="72" required>
+<label for="category">Kategorie</label><select id="category"><option value="menues">Menüs</option><option value="burger">Burger</option><option value="pommes">Wurst & Pommes</option><option value="broetchen">Belegte Brötchen</option><option value="crepes">Crêpes</option><option value="heiss">Heiße Getränke</option><option value="kalt">Kalte Getränke</option></select>
+<label for="description">Beschreibung / was ist im Menü?</label><input id="description" maxlength="220" required>
+<label for="allergens">Geprüfte Allergene / Pflichtangaben</label><input id="allergens" minlength="3" maxlength="220" required>
+<label for="price">Normalpreis in Euro (Endpreis)</label><input id="price" type="number" step=".01" min=".01" max="500" required>
+<label for="discount">Rabatt in Prozent (optional)</label><input id="discount" type="number" min="0" max="99.9" step=".1">
+<label for="promo">Aktion endet am (optional, Ortszeit)</label><input id="promo" type="datetime-local">
+<p id="discountPreview" class="muted small"></p><label><input type="checkbox" id="verify" required style="width:auto;min-height:auto"> Preis, Inhalt und Angaben geprüft</label>
+<div class="admin-buttons"><button>Speichern und freigeben</button><button id="remove" type="button" class="secondary">Aus Shop nehmen</button></div>
+</form></details>
 </section></main><script type="module" src="admin.mjs"></script></body></html>

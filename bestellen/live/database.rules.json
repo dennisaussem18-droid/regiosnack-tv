@@ -8,13 +8,41 @@
         "acceptUntil": {
           ".write": "auth != null && auth.token.firebase.sign_in_provider === 'google.com' && auth.token.email_verified === true && root.child('pickupV1/private/staffUid').val() === auth.uid",
           ".validate": "newData.isNumber() && (newData.val() === 0 || (newData.val() > now && newData.val() <= now + 28800000))"
+        },
+        "nextOpenAt": {
+          ".write": "(auth != null && auth.token.firebase.sign_in_provider === 'google.com' && auth.token.email_verified === true && root.child('pickupV1/private/staffUid').val() === auth.uid) && newData.exists()",
+          ".validate": "newData.isNumber() && (newData.val() === 0 || (newData.val() > now && newData.val() <= now + 2678400000))"
         }
       },
       "menu": {
         ".read": true,
         "$id": {
-          ".write": "(auth != null && auth.token.firebase.sign_in_provider === 'google.com' && auth.token.email_verified === true && root.child('pickupV1/private/staffUid').val() === auth.uid) && (root.child('pickupV1/settings/acceptUntil').val() === null || root.child('pickupV1/settings/acceptUntil').val() <= now)",
-          ".validate": "$id.matches(/^(hamburger|cheeseburger|roesti-burger|hamburger-menue|cheeseburger-menue|roesti-menue|bratwurst|bratwurst-pommes|pommes-klein|pommes-gross|pommes-spezial|broetchen-kaese|broetchen-schinken|broetchen-salami|broetchen-pute|broetchen-spiegelei|broetchen-chicken|crepe-natur|crepe-zimt-zucker|crepe-nutella|crepe-kaese-schinken|kaffee|cappuccino|milchkaffee|latte-macchiato|espresso|espresso-doppelt|kakao|fruechtetee|minztee|kamillentee|cola|cola-zero-05|fanta|vio-still|vio-medium|red-bull|red-bull-zero|monster-original|monster-zero|monster-ultra-white|capri-multivitamin|capri-kirsche)$/) && newData.isString() && newData.val().length > 2 && newData.val().length <= 220"
+          ".write": "auth != null && auth.token.firebase.sign_in_provider === 'google.com' && auth.token.email_verified === true && root.child('pickupV1/private/staffUid').val() === auth.uid",
+          ".validate": "$id.matches(/^[a-z0-9-]{1,48}$/) && newData.hasChildren(['name','price','allergens','category','description']) && (newData.child('promoUntil').exists() === newData.child('promoPrice').exists()) && (!newData.child('promoPrice').exists() || newData.child('promoPrice').val() < newData.child('price').val())",
+          "name": {
+            ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 72"
+          },
+          "price": {
+            ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 50000 && newData.val() % 1 === 0"
+          },
+          "allergens": {
+            ".validate": "newData.isString() && newData.val().length >= 3 && newData.val().length <= 220"
+          },
+          "category": {
+            ".validate": "newData.isString() && newData.val().matches(/^(burger|pommes|broetchen|crepes|heiss|kalt|menues)$/)"
+          },
+          "description": {
+            ".validate": "newData.isString() && newData.val().length <= 220"
+          },
+          "promoPrice": {
+            ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() % 1 === 0"
+          },
+          "promoUntil": {
+            ".validate": "newData.isNumber() && newData.val() <= now + 2678400000"
+          },
+          "$other": {
+            ".validate": false
+          }
         }
       },
       "orders": {
@@ -42,7 +70,19 @@
           "items": {
             ".validate": "newData.hasChildren()",
             "$id": {
-              ".validate": "$id.matches(/^(hamburger|cheeseburger|roesti-burger|hamburger-menue|cheeseburger-menue|roesti-menue|bratwurst|bratwurst-pommes|pommes-klein|pommes-gross|pommes-spezial|broetchen-kaese|broetchen-schinken|broetchen-salami|broetchen-pute|broetchen-spiegelei|broetchen-chicken|crepe-natur|crepe-zimt-zucker|crepe-nutella|crepe-kaese-schinken|kaffee|cappuccino|milchkaffee|latte-macchiato|espresso|espresso-doppelt|kakao|fruechtetee|minztee|kamillentee|cola|cola-zero-05|fanta|vio-still|vio-medium|red-bull|red-bull-zero|monster-original|monster-zero|monster-ultra-white|capri-multivitamin|capri-kirsche)$/) && root.child(\"pickupV1/menu\").child($id).isString() && newData.isNumber() && newData.val() >= 1 && newData.val() <= 5 && newData.val() % 1 === 0"
+              ".validate": "root.child('pickupV1/menu').child($id).exists() && newData.hasChildren(['quantity','name','price'])",
+              "quantity": {
+                ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 5 && newData.val() % 1 === 0"
+              },
+              "name": {
+                ".validate": "newData.isString() && newData.val() === root.child('pickupV1/menu').child($id).child('name').val()"
+              },
+              "price": {
+                ".validate": "newData.isNumber() && ((root.child('pickupV1/menu').child($id).child('promoUntil').val() > now && newData.val() === root.child('pickupV1/menu').child($id).child('promoPrice').val()) || ((root.child('pickupV1/menu').child($id).child('promoUntil').val() === null || root.child('pickupV1/menu').child($id).child('promoUntil').val() <= now) && newData.val() === root.child('pickupV1/menu').child($id).child('price').val()))"
+              },
+              "$other": {
+                ".validate": false
+              }
             }
           },
           "$other": {

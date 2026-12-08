@@ -1,11 +1,11 @@
 import {connect} from './firebase-client.mjs';
 import {menu} from './menu.mjs';
-import {euro,lineItems,total,pickupTime,steps,statusLabel} from './logic.mjs';
+import {euro,orderTotal,pickupTime,steps,statusLabel,berlinTimestamp,proposePickup,berlinInput} from './logic.mjs';
 import {impressumUrl,privacyUrl} from './legal.mjs';
 const $=id=>document.getElementById(id);
 const make=(tag,label)=>Object.assign(document.createElement(tag),{textContent:label});
 const show=(text,isError=false)=>{$('message').textContent=text;$('message').className='notice'+(isError?' error':'');};
-const paths={until:'pickupV1/settings/acceptUntil',menu:'pickupV1/menu',orders:'pickupV1/orders'};
+const paths={until:'pickupV1/settings/acceptUntil',menu:'pickupV1/menu',orders:'pickupV1/orders',next:'pickupV1/settings/nextOpenAt'};
 const legalReady=[impressumUrl,privacyUrl].every(x=>/^https:\/\//.test(x));
 let c,stops=[],until=0,catalog={},online=false,connectedAccess=false,saving=false;
 const ref=p=>c.db.ref(c.database,p);
@@ -26,18 +26,44 @@ function updateButtons(){
   $('pause').disabled=!online||!connectedAccess||saving||!open;
   $('editMenu').querySelectorAll('button').forEach(b=>b.disabled=open||!online||!connectedAccess);
 }
-function catalogEditor(){
-  $('editMenu').replaceChildren(...menu.map(p=>{
-    const row=make('div','');row.className='catalog-row';
-    const label=make('label',p.name+' · '+euro(p.price/100));
-    const input=make('input','');input.id='info-'+p.id;input.maxLength=220;input.value=catalog[p.id]||'';input.placeholder='Geprüfte Angaben';label.htmlFor=input.id;
-    const save=make('button','Speichern');save.type='button';save.onclick=async()=>{
-      const v=input.value.trim();if(v&&v.length<3){show('Bitte vollständige Produktangaben eintragen.',true);return;}
-      try{await c.db.set(ref(paths.menu+'/'+p.id),v||null);show(v?p.name+' ist freigegeben.':p.name+' ist nicht mehr bestellbar.');}catch{show('Änderung nicht gespeichert. Ist die Bestellannahme pausiert?',true);}
-    };
-    row.append(label,input,save);return row;
-  }));updateButtons();
+function selector(){
+  const previous=$('product').value;
+  const keys=[...new Set([...menu.map(p=>p.id),...Object.keys(catalog)])];
+  $('product').replaceChildren(new Option('Neues Produkt oder Menü erstellen','new'),...keys.map(id=>new Option((catalog[id]?.name||menu.find(m=>m.id===id)?.name||id)+(catalog[id]?' · im Shop':' · nicht im Shop'),id)));
+  if(keys.includes(previous))$('product').value=previous;
+  fillProduct();
 }
+function fillProduct(){
+  const id=$('product').value, data=catalog[id]||menu.find(m=>m.id===id)||{};
+  $('productName').value=data.name||'';$('category').value=data.category||'menues';
+  $('description').value=data.description||'';$('allergens').value=data.allergens||'';
+  $('price').value=data.price?(data.price/100).toFixed(2):'';
+  $('discount').value=data.promoPrice?Math.round((1-data.promoPrice/data.price)*1000)/10:'';
+  $('promo').value=data.promoUntil?berlinInput(data.promoUntil):'';$('verify').checked=false;
+  $('remove').disabled=!catalog[id]; preview();
+}
+function preview(){
+  const px=Math.round(100*Number($('price').value)), disc=Number($('discount').value);
+  $('discountPreview').textContent=px>0&&disc>0?'Aktionspreis: '+euro(Math.round(px*(1-disc/100))/100):'';
+}
+$('product').onchange=fillProduct;$('price').oninput=preview;$('discount').oninput=preview;
+$('productForm').onsubmit=async e=>{
+  e.preventDefault();if(!connectedAccess||!online)return;
+  const price=Math.round(100*Number($('price').value)), disc=Number($('discount').value);
+  const p={name:$('productName').value.trim(),category:$('category').value,description:$('description').value.trim(),allergens:$('allergens').value.trim(),price};
+  if(disc>0){const t=berlinTimestamp($('promo').value);p.promoPrice=Math.round(price*(1-disc/100));p.promoUntil=t;
+    if(!Number.isFinite(t)||t<=Date.now()||t>Date.now()+31*86400000||p.promoPrice<=0||p.promoPrice>=price){show('Bitte gültigen Aktionspreis und Aktionsende innerhalb von 31 Tagen wählen.',true);return;}}
+  const prev=$('product').value, id=prev==='new'?'menue-'+crypto.randomUUID():prev;
+  try{await c.db.set(ref(paths.menu+'/'+id),p);$('product').value=id;fillProduct();show(p.name+' gespeichert.');}
+  catch{show('Nicht gespeichert. Bitte Preis, Name und Pflichtangaben prüfen.',true);}
+};
+$('remove').onclick=async()=>{const id=$('product').value;if(!catalog[id])return;try{await c.db.remove(ref(paths.menu+'/'+id));show('Artikel aus dem Shop genommen.');}catch{show('Artikel konnte nicht entfernt werden.',true);}};
+$('suggest').onclick=()=>{const [d,t]=proposePickup().split('T');$('nextDay').value=d;$('nextTime').value=t;};
+$('setNext').onclick=async()=>{if(!connectedAccess||!online)return;
+  const when=berlinTimestamp($('nextDay').value+'T'+$('nextTime').value);
+  if(!Number.isFinite(when)||when<=Date.now()||when>Date.now()+31*86400000){show('Bitte eine künftige Abholzeit innerhalb von 31 Tagen wählen.',true);return;}
+  try{await c.db.set(ref(paths.next),when);show('Nächste Abholzeit gespeichert.');}catch{show('Abholzeit wurde nicht gespeichert.',true);}
+};
 function renderOrders(snapshot){
   connectedAccess=true;
   const incoming=[],done=[];
@@ -46,10 +72,10 @@ function renderOrders(snapshot){
     if(!o?.items||!steps[o.status])return;
     const e=make('article','');e.className='order';const head=make('div','');head.className='row';
     const st=make('span',statusLabel[o.status]);st.className='status';head.append(make('h3','Nr. '+code),st);
-    const lines=make('ul','');lineItems(menu,o.items).forEach(p=>lines.append(make('li',p.quantity+' × '+p.name)));
+    const lines=make('ul','');Object.values(o.items).forEach(p=>lines.append(make('li',p.quantity+' × '+p.name)));
     const controls=make('div','');controls.className='admin-buttons';
     steps[o.status].forEach(next=>{const b=make('button',statusLabel[next]);b.type='button';b.className=next==='rejected'?'secondary':'';b.onclick=async()=>{b.disabled=true;try{await c.db.set(ref(paths.orders+'/'+code+'/status'),next);}catch{show('Status konnte nicht geändert werden.',true);b.disabled=false;}};controls.append(b);});
-    e.append(head,make('p','Abholwunsch '+pickupTime(o.pickupAt)+' Uhr'),lines,make('p',euro(total(menu,o.items)/100)+' · Zahlung vor Ort'),controls);
+    e.append(head,make('p','Abholwunsch '+pickupTime(o.pickupAt)+' Uhr'),lines,make('p',euro(orderTotal(o.items)/100)+' · Zahlung vor Ort'),controls);
     (steps[o.status].length?incoming:done).unshift(e);
   });
   $('orders').replaceChildren(...(incoming.length?incoming:[make('p','Noch keine offenen Bestellungen.')]));
@@ -79,7 +105,8 @@ async function start(){
       $('admin').hidden=false;show(legalReady?'Angemeldet.':'Angemeldet. Freischaltung gesperrt: Impressum und Datenschutz fehlen.');
       stops.push(c.db.onValue(ref('.info/connected'),s=>{online=s.val()===true;updateButtons();}));
       stops.push(c.db.onValue(ref(paths.until),s=>{until=s.val()||0;updateButtons();}));
-      stops.push(c.db.onValue(ref(paths.menu),s=>{catalog=s.val()||{};catalogEditor();}));
+      stops.push(c.db.onValue(ref(paths.menu),s=>{catalog=s.val()||{};selector();}));
+      stops.push(c.db.onValue(ref(paths.next),s=>{const t=s.val();$('nextState').textContent=t?'Gespeichert: '+new Intl.DateTimeFormat('de-DE',{timeZone:'Europe/Berlin',dateStyle:'medium',timeStyle:'short'}).format(t):'Noch keine nächste Abholzeit gespeichert.';}));
       stops.push(c.db.onValue(c.db.query(ref(paths.orders),c.db.orderByChild('createdAt'),c.db.limitToLast(150)),renderOrders,()=>{connectedAccess=false;updateButtons();show('Kein Zugriff auf die Bestellliste. Datenbankregeln und Anmeldung prüfen.',true);}));
     });
   }catch{show('Bestellsystem noch nicht verbunden. Es werden keine Bestellungen empfangen.',true);}

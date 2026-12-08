@@ -24,12 +24,34 @@ order={
   'createdAt':{'.validate':'newData.isNumber() && newData.val() >= now - 10000 && newData.val() <= now + 1000'},
   'pickupAt':{'.validate': 'newData.isNumber() && newData.val() >= now + 840000 && newData.val() <= now + 3600000 && newData.val() <= '+settings},
   'status':{'.write': '('+admin+') && data.exists() && newData.exists()', '.validate':status},
-  'items':{'.validate':'newData.hasChildren()', '$id':{'.validate': '$id.matches('+ids+') && root.child("pickupV1/menu").child($id).isString() && newData.isNumber() && newData.val() >= 1 && newData.val() <= 5 && newData.val() % 1 === 0'}},
+  'items':{'.validate':'newData.hasChildren()', '$id':{
+    '.validate': """root.child('pickupV1/menu').child($id).exists() && newData.hasChildren(['quantity','name','price'])""",
+    'quantity':{'.validate':'newData.isNumber() && newData.val() >= 1 && newData.val() <= 5 && newData.val() % 1 === 0'},
+    'name':{'.validate':"""newData.isString() && newData.val() === root.child('pickupV1/menu').child($id).child('name').val()"""},
+    'price':{'.validate':"""newData.isNumber() && ((root.child('pickupV1/menu').child($id).child('promoUntil').val() > now && newData.val() === root.child('pickupV1/menu').child($id).child('promoPrice').val()) || ((root.child('pickupV1/menu').child($id).child('promoUntil').val() === null || root.child('pickupV1/menu').child($id).child('promoUntil').val() <= now) && newData.val() === root.child('pickupV1/menu').child($id).child('price').val()))"""},
+    '$other':{'.validate':False}
+  }},
   '$other':{'.validate':False}
 }
+until="root.child('pickupV1/settings/acceptUntil').val()"
+menu_rules={
+   '.write':admin, 
+   '.validate':"$id.matches(/^[a-z0-9-]{1,48}$/) && newData.hasChildren(['name','price','allergens','category','description']) && (newData.child('promoUntil').exists() === newData.child('promoPrice').exists()) && (!newData.child('promoPrice').exists() || newData.child('promoPrice').val() < newData.child('price').val())",
+   'name':{'.validate':'newData.isString() && newData.val().length >= 2 && newData.val().length <= 72'},
+   'price':{'.validate':'newData.isNumber() && newData.val() >= 1 && newData.val() <= 50000 && newData.val() % 1 === 0'},
+   'allergens':{'.validate':'newData.isString() && newData.val().length >= 3 && newData.val().length <= 220'},
+   'category':{'.validate':"newData.isString() && newData.val().matches(/^(burger|pommes|broetchen|crepes|heiss|kalt|menues)$/)"},
+   'description':{'.validate':'newData.isString() && newData.val().length <= 220'},
+   'promoPrice':{'.validate':'newData.isNumber() && newData.val() >= 1 && newData.val() % 1 === 0'},
+   'promoUntil':{'.validate':'newData.isNumber() && newData.val() <= now + 2678400000'},
+   '$other':{'.validate':False}
+}
 rules={'rules':{'.read':False,'.write':False,'pickupV1':{
-  'settings':{'.read':True,'acceptUntil':{'.write':admin,'.validate':'newData.isNumber() && (newData.val() === 0 || (newData.val() > now && newData.val() <= now + 28800000))'}},
-  'menu':{'.read':True,'$id':{'.write':'('+admin+') && ('+settings+' === null || '+settings+' <= now)', '.validate': '$id.matches('+ids+') && newData.isString() && newData.val().length > 2 && newData.val().length <= 220'}},
+  'settings':{'.read':True,
+    'acceptUntil':{'.write':admin,'.validate':'newData.isNumber() && (newData.val() === 0 || (newData.val() > now && newData.val() <= now + 28800000))'},
+    'nextOpenAt':{'.write':'('+admin+') && newData.exists()', '.validate':'newData.isNumber() && (newData.val() === 0 || (newData.val() > now && newData.val() <= now + 2678400000))'}
+  },
+  'menu':{'.read':True,'$id':menu_rules},
   'orders':{'.read':admin,'.indexOn':['createdAt'],'$code':order}
 }}}
 (here/'database.rules.json').write_text(json.dumps(rules,ensure_ascii=False,indent=2)+'\n')
