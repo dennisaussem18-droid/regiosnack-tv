@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Abholregie · RegioSnack</title><link rel="stylesheet" href="style.css"></head>
+<body><header><span class="logo">RegioSnack</span><a href="./">Kundenansicht</a></header><main>
+<section class="hero"><h1>Abholregie</h1><p>Bestellnummer, Bestellung und Abholzeit auf einen Blick.</p></section>
+<p class="notice" role="status" id="message">Verbindung wird geprüft …</p>
+<button type="button" id="login" hidden>Mit Google anmelden</button>
+<section id="admin" hidden>
+<div class="notice"><div class="row"><h2>Bestellannahme</h2><button class="secondary" id="logout">Abmelden</button></div><p id="acceptState"></p><form id="open"><label for="hours">Letzte Abholzeit heute, Ortszeit</label><input id="hours" type="time" required><p class="muted small">Aktivierbar für maximal 8 Stunden, nur für Artikel mit geprüften Angaben.</p><div class="admin-buttons"><button id="activate">Bestellannahme öffnen</button><button type="button" class="secondary" id="pause">Jetzt pausieren</button></div></form></div>
+<section class="notice"><h2>Neue & offene Bestellungen</h2><p class="muted">Zahlung vor Ort. Diese Ansicht aktualisiert sich automatisch.</p><div id="orders" aria-live="polite"></div><details><summary>Abgeholt / abgelehnt</summary><div id="history"></div></details></section>
+<details class="notice"><summary><strong>Produkte freigeben</strong></summary><p class="muted small">Überprüfe Preis und Produkt. Trage die tatsächlichen Pflichtangaben ein, insbesondere Allergene; keine Schätzungen. Ein leerer Eintrag nimmt den Artikel aus dem Shop. Nur bei pausierter Bestellannahme bearbeiten.</p><div id="editMenu"></div></details>
+</section></main><script type="module" src="admin.mjs"></script></body></html>

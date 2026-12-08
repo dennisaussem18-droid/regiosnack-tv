@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Abholen bei RegioSnack</title><link rel="stylesheet" href="style.css"></head>
+<body><header><span class="logo">RegioSnack</span><span class="muted">Bahnhof Langerwehe</span></header>
+<main><section class="hero"><h1>Bestellen.<br>Abholen. Genießen.</h1><p>Du bezahlst erst am Foodtruck. Zeig uns bei der Abholung deine Nummer.</p></section>
+<p id="availability" class="notice" role="status">Verbindung zum Bestellsystem wird geprüft …</p>
+<section id="receipt" class="notice" aria-live="polite" hidden><h2>Deine Abholnummer</h2><div class="number" id="number"></div><p id="receiptText"></p><p id="receiptStatus"></p><p class="muted">Mach am besten einen Screenshot. Die Zeit ist ein Wunsch; warte auf „Abholbereit“.</p></section>
+<div class="layout"><section><h2>Speisekarte</h2><div class="filters" id="filters"></div><div class="cards" id="menu"><p class="muted">Speisekarte wird geladen …</p></div></section>
+<section class="card panel" id="basket" aria-labelledby="cartTitle"><h2 id="cartTitle">Dein Warenkorb</h2><div id="cart"></div><div class="row"><span>Gesamtpreis</span><span class="total" id="total">0,00 €</span></div>
+<p class="muted small">Abholung und Zahlung vor Ort am Foodtruck, Bahnhof Langerwehe.</p>
+<form id="checkout"><label for="pickup">Gewünschte Abholzeit</label><select required id="pickup"></select><p class="muted small">Kaltgetränke: Pfand im angezeigten Preis enthalten.</p><button id="submit" disabled>zahlungspflichtig bestellen</button>
+<p id="failure" class="error" role="alert"></p></form></section></div></main>
+<footer><span>RegioSnack · Bahnhof Langerwehe</span><p id="legal"></p></footer>
+<a id="quick" class="quick" style="display:none" href="#basket" hidden>Zum Warenkorb</a><script type="module" src="shop.mjs"></script>
+</body></html>

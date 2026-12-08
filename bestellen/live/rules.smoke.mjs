@@ -1,0 +1,51 @@
+import test from 'node:test';
+import fs from 'node:fs/promises';
+import {initializeTestEnvironment,assertFails,assertSucceeds} from '@firebase/rules-unit-testing';
+import {ref,set,get,serverTimestamp} from 'firebase/database';
+import {menu} from './menu.mjs';
+import {choices,total,createCode} from './logic.mjs';
+import assert from 'node:assert/strict';
+test('pickup numbers, pricing and time options',()=>{
+  assert.equal(createCode(0),'100000'); assert.match(createCode(4294967295),/^\d{6}$/);
+  assert.deepEqual(choices(31*60000,0).map(o=>o.min),[15,30]);
+  assert.equal(total(menu,{kaffee:2,pommes:5,'pommes-klein':1}),960);
+});
+test('private orders, closed gate, validated cart, exact receipt, admin states',async()=>{
+const env=await initializeTestEnvironment({projectId:'demo-regiosnack',database:{rules:await fs.readFile(new URL('./database.rules.json',import.meta.url),'utf8')}});
+try {
+ await env.withSecurityRulesDisabled(ctx=>set(ref(ctx.database(),'pickupV1/private/staffUid'),'staff'));
+ const admin=env.authenticatedContext('staff',{email:'dennisaussem18@googlemail.com',email_verified:true,firebase:{sign_in_provider:'google.com'}}).database();
+ const outsider=env.authenticatedContext('staff2',{email:'outside@example.com',email_verified:true,firebase:{sign_in_provider:'google.com'}}).database();
+ const customer=env.authenticatedContext('buyer1',{firebase:{sign_in_provider:'anonymous'}}).database();
+ const other=env.authenticatedContext('buyer2',{firebase:{sign_in_provider:'anonymous'}}).database();
+ const unverified=env.authenticatedContext('staff3',{email:'dennisaussem18@googlemail.com',email_verified:false,firebase:{sign_in_provider:'google.com'}}).database();
+ const scope='pickupV1/', path=scope+'orders/123456', until=scope+'settings/acceptUntil';
+ const order=()=>({owner:'buyer1',pickupAt:Date.now()+20*60_000,createdAt:serverTimestamp(),status:'new',items:{kaffee:2}});
+ await assertFails(set(ref(customer,path),order()));
+ await assertFails(set(ref(outsider,until),Date.now()+30*60000));
+ await assertFails(set(ref(unverified,until),Date.now()+30*60000));
+ await assertSucceeds(set(ref(admin,scope+'menu/kaffee'),'Geprüfter Beispieltext im Emulator'));
+ await assertSucceeds(set(ref(admin,until),Date.now()+30*60000));
+ await assertFails(set(ref(admin,scope+'menu/kaffee'),'Während Öffnung ungültig'));
+ await assertFails(set(ref(customer,path),{...order(),items:{unknown:1}}));
+ await assertFails(set(ref(customer,path),{...order(),items:{kaffee:9}}));
+ await assertFails(set(ref(customer,path),{...order(),items:{kaffee:1.9}}));
+ await assertFails(set(ref(customer,path),{...order(),status:'ready'}));
+ await assertFails(set(ref(customer,path),{...order(),total:0}));
+ await assertFails(set(ref(customer,path),{...order(),owner:'buyer2'}));
+ await assertFails(set(ref(customer,path),{...order(),pickupAt:Date.now()+45*60000}));
+ await assertFails(set(ref(customer,path),{...order(),items:{hamburger:1}}));
+ await assertSucceeds(set(ref(customer,path),order()));
+ await assertFails(set(ref(customer,path),order()));
+ await assertFails(get(ref(customer,scope+'orders')));
+ await assertFails(get(ref(other,path)));
+ await assertFails(get(ref(outsider,scope+'orders')));
+ await assert.equal((await assertSucceeds(get(ref(customer,path)))).val().items.kaffee,2);
+ assert.equal((await assertSucceeds(get(ref(admin,scope+'orders')))).child('123456').val().items.kaffee,2);
+ await assertFails(set(ref(customer,path+'/status'),'accepted'));
+ await assertSucceeds(set(ref(admin,path+'/status'),'accepted'));
+ assert.equal((await assertSucceeds(get(ref(customer,path)))).val().status,'accepted');
+ await assertSucceeds(set(ref(admin,until),0));
+ await assertFails(set(ref(customer,scope+'orders/123457'),order()));
+}finally{await env.cleanup();}
+});
