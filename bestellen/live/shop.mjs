@@ -35,7 +35,10 @@ function renderMenu(){
     const article=make('article','');article.className='card';
     if(p.image){const img=make('img','');img.src='../'+p.image;img.alt='';img.loading='lazy';img.onerror=()=>img.remove();article.append(img);}
     const desc=make('p',p.description); desc.className='muted small';
-    const allergen=make('p','Allergene / Hinweise: '+p.allergens);allergen.className='small';
+    const allergen=make('details','');allergen.className='small';
+    const allergenLabel=make('summary','Allergene anzeigen');
+    allergenLabel.style.cssText='cursor:pointer;font-weight:700;color:var(--red);padding:.5rem 0';
+    allergen.append(allergenLabel,make('p',p.allergens));
     const b=make('button',qty(p)?'Hinzufügen ('+qty(p)+')':'Hinzufügen');b.type='button';b.disabled=state.busy||qty(p)>=5;b.setAttribute('aria-label',p.name+' hinzufügen');b.onclick=()=>qty(p,1);
     const price=make('p',euro(p.price/100));if(p.regularPrice>p.price){const old=make('s',euro(p.regularPrice/100));old.className='muted';price.append(' statt ',old,' · Angebot');}article.append(make('h3',p.name),desc,allergen,price,b);return article;
   }));
