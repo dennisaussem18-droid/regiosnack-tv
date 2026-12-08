@@ -23,9 +23,30 @@ const app=initializeApp({"apiKey":"AIzaSyCZbPVRlSWP9SkAm0OgetyRmDVAwc6djNA","aut
 
 import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
 const $=id=>document.getElementById(id),auth=getAuth(app),uid='RxdBgfb2SDM1ES9R4fpo9Ug8glp2';let state={},liveTestBusy=false,liveTestLoaded=false,beanBusy=false;const status=t=>$('status').textContent=t;
+
+const slot=document.createElement('section');slot.hidden=true;slot.style.cssText='max-width:660px;margin:12px auto;padding:16px;border:2px solid #ff7d87;border-radius:16px';
+slot.innerHTML='<small>REGIOBEAN · ABHOLUNG</small><h2>Bestellung fertig</h2><label>Abholnummer <input type="text" inputmode="numeric" pattern="[1-9][0-9]{0,8}" maxlength="9" autocomplete="off"></label> <button type="button">12 Sekunden am TV zeigen</button><button type="button">Ausblenden</button><p role="status"></p>';
+$('panel').before(slot);
+const rq=new URLSearchParams(location.search),incoming=rq.get('abholnummer');
+const inputPickup=slot.querySelector('input'),[showPickup,hidePickup]=slot.querySelectorAll('button'),pickupFeedback=slot.querySelector('p');
+const allowedNum=/^[1-9]\d{0,8}$/;
+if(allowedNum.test(incoming||''))inputPickup.value=incoming;
+if(rq.has('abholnummer')){rq.delete('abholnummer');history.replaceState(null,'',location.pathname+(rq.size?'?'+rq:'' )+location.hash);}
+async function publishPickup(hide=false){
+ if(auth.currentUser?.uid!==uid||!liveTestLoaded){pickupFeedback.textContent='Bitte erst die Regie verbinden.';return;}
+ const number=inputPickup.value.trim();
+ if(!hide&&!allowedNum.test(number)){pickupFeedback.textContent='Bitte eine gültige Abholnummer eingeben.';return;}
+ showPickup.disabled=hidePickup.disabled=true;
+ try{
+  await update(control,{pickupSignal:hide?null:{number,start:serverTimestamp(),duration:12000}});
+  pickupFeedback.textContent=hide?'Ausblenden gesendet.':'Nr. '+number+' an den TV gesendet. Prüfe kurz den Bildschirm.';
+ }catch{pickupFeedback.textContent='TV-Signal konnte nicht gesendet werden.';}
+ finally{showPickup.disabled=hidePickup.disabled=false;}
+}
+showPickup.onclick=()=>publishPickup();hidePickup.onclick=()=>publishPickup(true);
 let stopControl;
 onAuthStateChanged(auth,u=>{
- const ok=u?.uid===uid;
+ const ok=u?.uid===uid;slot.hidden=!ok;
  stopControl?.();stopControl=undefined;liveTestLoaded=false;state={};
  $('panel').hidden=!ok;$('login').hidden=ok;
  renderLiveToggle();renderBeanButton();renderPct();
