@@ -27,7 +27,7 @@ dialog{border:0;border-radius:20px;padding:0;width:min(560px,calc(100% - 32px));
 @media(max-width:760px){.header-nav{display:none}.management-link{margin-left:auto}}
 @media(max-width:600px){.header-inner>.brand .brand-mark{display:none}.header-logo img{width:58px;height:58px}}
 @media(max-width:360px){.header-logo img{width:52px;height:52px}.header-inner{gap:8px}}
-body{padding-bottom:0}.header-inner{justify-content:space-between}.product-card{padding-bottom:17px}.product-price{display:block;margin-top:8px}.catalog{padding-bottom:36px}@media(max-width:600px){.hero-art{min-height:180px}.test-notice{align-items:flex-start}} </style>
+body{padding-bottom:0}.header-inner{justify-content:space-between}.product-card{padding-bottom:17px}.product-price{display:block;margin-top:8px}.catalog{padding-bottom:36px}@media(max-width:600px){.hero-art{min-height:180px}.test-notice{align-items:flex-start}}  .allergen-info{flex:0 0 100%;min-width:0;margin-top:8px;padding-top:9px;border-top:1px solid var(--line);font-size:13px;line-height:1.55}.product-card:has(.allergen-info){flex-wrap:wrap}.allergen-info summary{cursor:pointer;color:#9e1d29;font-weight:700;min-height:30px}.allergen-info ul{margin:5px 0 0;padding-left:17px}.allergen-info li+li{margin-top:5px}.allergen-info p{margin:8px 0 0;color:#57525b}.allergen-sauces{margin-top:18px;padding:20px;border:1px solid var(--line);background:#fff;border-radius:14px}.allergen-sauces h2{font-size:20px;margin:0 0 9px}.allergen-sauces p+p{margin-top:8px}</style>
 </head>
 <body>
   <a class="skip-link" href="#speisekarte">Zur Speisekarte</a>
@@ -94,11 +94,16 @@ body{padding-bottom:0}.header-inner{justify-content:space-between}.product-card{
       <div class="hero-copy"><span class="eyebrow"><span class="eyebrow-line"></span> DEINE PAUSE IN LANGERWEHE</span><h1 id="hero-title">Guter Hunger.<br><span>Gute Wahl.</span></h1><p>Dein Lieblingssnack direkt am Bahnhof.<br>Schau dir unsere Speisekarte an und komm am Foodtruck vorbei.</p><a class="button primary hero-cta" href="#speisekarte">Speisekarte entdecken</a><div class="hero-location"><svg class="icon"><use href="#icon-pin"/></svg> Bahnhof Langerwehe <span>·</span> Zum Mitnehmen</div></div>
       <div class="hero-art" aria-hidden="true"><span class="hero-orbit"></span><span class="hero-label">LOKAL.<br>LECKER.<br><b>REGIOSNACK.</b></span><img class="hero-burger hero-burger-photo" src="assets/hamburger.webp" alt="" width="1000" height="667" fetchpriority="high" decoding="async"></div>
     </section>
-    <div class="page-width" id="abholung"><div class="test-notice"><span class="test-label">BALD ONLINE</span><p><strong>Online-Bestellungen sind noch nicht möglich.</strong> Bis dahin bekommst du deine Snacks direkt bei uns am Foodtruck. Bei Fragen zu Allergenen sprich uns bitte vor der Bestellung vor Ort an.</p></div></div>
+    <div class="page-width" id="abholung"><div class="test-notice"><span class="test-label">BALD ONLINE</span><p><strong>Online-Bestellungen sind noch nicht möglich.</strong> Bis dahin bekommst du deine Snacks direkt bei uns am Foodtruck. Die Allergeninfos werden ergänzt und sind noch nicht vollständig. Bitte frag bei Allergien vor dem Kauf direkt am Foodtruck nach. <a href="#sossen">Allergeninfos zu den Soßen ansehen</a>.</p></div></div>
     <section id="speisekarte" class="catalog page-width" aria-labelledby="menu-title">
       <div class="catalog-heading"><div><span class="eyebrow">UNSERE SPEISEKARTE</span><h2 id="menu-title">Worauf hast du Hunger?</h2></div><label class="search"><svg class="icon"><use href="#icon-search"/></svg><input id="search" type="search" placeholder="Deinen Snack finden" aria-label="Produkte suchen" autocomplete="off"></label></div>
       <div id="categories" class="categories" role="group" aria-label="Produktkategorien"></div>
       <div id="products"></div><noscript><p>Bitte aktiviere JavaScript, um die Speisekarte zu sehen.</p></noscript><p class="price-note">Die Preise der Pfandgetränke enthalten 0,25 € Pfand. Produktbilder dienen der Veranschaulichung.</p>
+    </section>
+    <section class="page-width allergen-sauces" id="sossen" aria-labelledby="sossen-titel">
+      <h2 id="sossen-titel">Soßen als Extras</h2>
+      <p><strong>Mayonnaise (Luvat):</strong> Enthält Ei und Senf.</p>
+      <p><strong>Tomatenketchup (Netto):</strong> Auf dem geprüften Etikett sind keine Allergene angegeben.</p>
     </section>
   </main>
   <footer class="site-footer page-width"><a class="footer-brand" href="#">Regio<span>Snack</span></a><p>Dein Snack. Dein Zwischenstopp. Bahnhof Langerwehe.</p><span>Online-Bestellung: demnächst</span></footer>
@@ -166,7 +171,37 @@ body{padding-bottom:0}.header-inner{justify-content:space-between}.product-card{
   let category='all',query='';
   function renderCategories(){const counts=new Map(CATEGORIES.map(c=>[c.id,MENU.filter(p=>p.category===c.id).length]));$('categories').innerHTML=[{id:'all',name:'Alles',count:MENU.length},...CATEGORIES.map(c=>({...c,count:counts.get(c.id)}))].map(c=>'<button type="button" class="category-button'+(category===c.id?' active':'')+'" data-action="category" data-category="'+c.id+'" aria-pressed="'+(category===c.id)+'">'+esc(c.name)+'<span class="category-number">'+c.count+'</span></button>').join('');}
   function productImage(p){return '<div class="product-art '+p.art+(p.image?' has-photo':'')+'"'+(p.image?'':' aria-hidden="true"')+'>'+(p.image?'<img src="'+esc(p.image)+'" alt="'+esc(p.name)+'" loading="lazy" decoding="async">':'<svg viewBox="0 0 400 300"><use href="#food-'+p.art+'"/></svg>')+'</div>';}
-  function card(p){const portrait=p.image&&(p.category==='kalt'||p.id==='latte-macchiato');return '<article class="product-card'+(portrait?' portrait-photo':'')+'" data-product="'+esc(p.id)+'"><div class="product-copy"><h4>'+esc(p.name)+'</h4><p class="product-description">'+esc(p.description)+'</p><strong class="product-price">'+money(p.price)+'</strong></div>'+productImage(p)+'</article>';}
+  const CHECKED_COMPONENTS = {
+    bun:['Burgerbrötchen','Enthält Weizen (Gluten), Ei und Milch. Kann Spuren von Sesam enthalten.'],
+    patty:['Rindfleischpatty','Kann Spuren von Sellerie und Senf enthalten.'],
+    homann:['Burgersoße (Homann)','Enthält Milch. Kann Spuren von Senf, Ei, Sellerie und Sesam enthalten.'],
+    pwBurger:['Rösti-Burgersoße (P&W)','Enthält Ei und Senf.'],
+    roesti:['Rösti','Enthalten Ei und Weizen (Gluten).'],
+    roll:['Falls mit Remoulade (P&W)','Enthält Ei und Senf.'],
+    egg:['Spiegelei','Enthält Ei.'],
+    fries:['Aviko-Fritten','Auf dem geprüften Etikett sind keine Allergene als Zutaten angegeben.'],
+    spice:['Pommesgewürz','Kann Spuren von glutenhaltigem Getreide, Ei, Soja, Sellerie, Sesam, Milch (Laktose) und Senf enthalten.'],
+    wurst:['Thüringer Rostbratwurst','Kann Spuren von Senf, Sellerie, Milch und Pistazien enthalten.'],
+    mustard:['Falls mit Senf serviert','Enthält Senf.']
+  };
+  const B=['bun','patty','homann'], R=['bun','patty','roesti','pwBurger'], P=['fries','spice'], W=['wurst','mustard'], S=['roll'];
+  const COMPONENTS_BY_PRODUCT = {
+    hamburger:B,cheeseburger:B,'roesti-burger':R,'hamburger-menue':[...B,...P],'cheeseburger-menue':[...B,...P],'roesti-menue':[...R,...P],
+    bratwurst:W,'bratwurst-pommes':[...W,...P],'pommes-klein':P,'pommes-gross':P,'pommes-spezial':P,
+    'broetchen-kaese':S,'broetchen-schinken':S,'broetchen-salami':S,'broetchen-pute':S,'broetchen-spiegelei':['egg',...S],'broetchen-chicken':S
+  };
+  const CHECK_PENDING = {
+    burger:'Weitere Zutaten, Extras und die Zubereitung werden noch geprüft.',
+    pommes:'Frittieröl, mögliche Übertragung bei der Zubereitung und weitere Extras sind noch nicht abschließend geprüft.',
+    broetchen:'Brötchen und weitere Beläge sind noch nicht abschließend geprüft.'
+  };
+  function allergyInfo(p){
+    const checked=COMPONENTS_BY_PRODUCT[p.id];
+    if(!checked)return '<details class="allergen-info"><summary>Allergeninfos fehlen noch</summary><p>Für dieses Produkt sind die Angaben noch nicht geprüft.</p></details>';
+    const list=checked.map(key=>{const [name,fact]=CHECKED_COMPONENTS[key];return '<li><strong>'+esc(name)+':</strong> '+esc(fact)+'</li>';}).join('');
+    return '<details class="allergen-info"><summary>Allergeninfos (noch nicht vollständig)</summary><ul>'+list+'</ul><p>'+esc(CHECK_PENDING[p.category]+(p.category==='burger'&&checked.includes('fries')?' Frittieröl und mögliche Übertragung bei der Zubereitung der Pommes sind noch nicht abschließend geprüft.':''))+'</p></details>';
+  }
+  function card(p){const portrait=p.image&&(p.category==='kalt'||p.id==='latte-macchiato');return '<article class="product-card'+(portrait?' portrait-photo':'')+'" data-product="'+esc(p.id)+'"><div class="product-copy"><h4>'+esc(p.name)+'</h4><p class="product-description">'+esc(p.description)+'</p><strong class="product-price">'+money(p.price)+'</strong></div>'+productImage(p)+allergyInfo(p)+'</article>';}
   function renderProducts(){const term=normalize(query.trim());let results=0;const html=CATEGORIES.filter(c=>category==='all'||category===c.id).map(c=>{const products=MENU.filter(p=>p.category===c.id&&(!term||normalize(p.name+' '+p.description+' '+c.name).includes(term)));results+=products.length;if(!products.length)return '';return '<section class="product-section" aria-labelledby="heading-'+c.id+'"><div class="section-heading"><h3 id="heading-'+c.id+'">'+esc(c.name)+'</h3><span>'+products.length+'</span></div><p class="section-note">'+esc(c.note)+'</p><div class="product-grid">'+products.map(card).join('')+'</div></section>';}).join('');$('products').innerHTML=results?html:'<div class="empty-results"><h3>Dein Snack macht sich rar.</h3><p>Probiere einen anderen Suchbegriff oder schaue dir die ganze Speisekarte an.</p><button type="button" class="button secondary" style="margin-top:18px" data-action="reset">Alle Produkte zeigen</button></div>';}
   function render(){renderCategories();renderProducts();}
   document.addEventListener('click',event=>{const b=event.target.closest('button[data-action]');if(!b)return;if(b.dataset.action==='category'){category=b.dataset.category;render();if(event.detail===0)$('categories').querySelector('[data-category="'+category+'"]')?.focus({preventScroll:true});}else if(b.dataset.action==='reset'){query='';category='all';$('search').value='';render();$('search').focus();}});
