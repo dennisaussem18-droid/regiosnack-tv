@@ -182,7 +182,7 @@ body{padding-bottom:0}.header-inner{justify-content:space-between}.product-card{
     fries:['Aviko-Fritten','Auf dem geprüften Etikett sind keine Allergene als Zutaten angegeben.'],
     spice:['Pommesgewürz','Kann Spuren von glutenhaltigem Getreide, Ei, Soja, Sellerie, Sesam, Milch (Laktose) und Senf enthalten.'],
     wurst:['Thüringer Rostbratwurst','Kann Spuren von Senf, Sellerie, Milch und Pistazien enthalten.'],
-    mustard:['Falls mit Senf serviert','Enthält Senf.']
+    mustard:['Senf als Beilage','Enthält Senf.']
   };
   const B=['bun','patty','homann'], R=['bun','patty','roesti','pwBurger'], P=['fries','spice'], W=['wurst','mustard'], S=['roll'];
   const COMPONENTS_BY_PRODUCT = {
@@ -195,11 +195,18 @@ body{padding-bottom:0}.header-inner{justify-content:space-between}.product-card{
     pommes:'Frittieröl, mögliche Übertragung bei der Zubereitung und weitere Extras sind noch nicht abschließend geprüft.',
     broetchen:'Brötchen und weitere Beläge sind noch nicht abschließend geprüft.'
   };
+  const CHECK_PENDING_BY_PRODUCT = {
+    cheeseburger:'Die verwendeten Käsescheiben sind noch nicht anhand des Etiketts geprüft.',
+    'cheeseburger-menue':'Die verwendeten Käsescheiben sind noch nicht anhand des Etiketts geprüft.',
+    bratwurst:'Das optionale Brötchen ist noch nicht geprüft.',
+    'bratwurst-pommes':'Ob Senf bei dieser Kombination dazugehört, ist noch offen.',
+    'pommes-spezial':'Die zusätzlichen Toppings und Soßen sind noch nicht geprüft.'
+  };
   function allergyInfo(p){
     const checked=COMPONENTS_BY_PRODUCT[p.id];
     if(!checked)return '<details class="allergen-info"><summary>Allergeninfos fehlen noch</summary><p>Für dieses Produkt sind die Angaben noch nicht geprüft.</p></details>';
     const list=checked.map(key=>{const [name,fact]=CHECKED_COMPONENTS[key];return '<li><strong>'+esc(name)+':</strong> '+esc(fact)+'</li>';}).join('');
-    return '<details class="allergen-info"><summary>Allergeninfos (noch nicht vollständig)</summary><ul>'+list+'</ul><p>'+esc(CHECK_PENDING[p.category]+(p.category==='burger'&&checked.includes('fries')?' Frittieröl und mögliche Übertragung bei der Zubereitung der Pommes sind noch nicht abschließend geprüft.':''))+'</p></details>';
+    return '<details class="allergen-info"><summary>Allergeninfos (noch nicht vollständig)</summary><ul>'+list+'</ul><p>'+esc(CHECK_PENDING[p.category]+(CHECK_PENDING_BY_PRODUCT[p.id]?' '+CHECK_PENDING_BY_PRODUCT[p.id]:'')+(p.category==='burger'&&checked.includes('fries')?' Frittieröl und mögliche Übertragung bei der Zubereitung der Pommes sind noch nicht abschließend geprüft.':''))+'</p></details>';
   }
   function card(p){const portrait=p.image&&(p.category==='kalt'||p.id==='latte-macchiato');return '<article class="product-card'+(portrait?' portrait-photo':'')+'" data-product="'+esc(p.id)+'"><div class="product-copy"><h4>'+esc(p.name)+'</h4><p class="product-description">'+esc(p.description)+'</p><strong class="product-price">'+money(p.price)+'</strong></div>'+productImage(p)+allergyInfo(p)+'</article>';}
   function renderProducts(){const term=normalize(query.trim());let results=0;const html=CATEGORIES.filter(c=>category==='all'||category===c.id).map(c=>{const products=MENU.filter(p=>p.category===c.id&&(!term||normalize(p.name+' '+p.description+' '+c.name).includes(term)));results+=products.length;if(!products.length)return '';return '<section class="product-section" aria-labelledby="heading-'+c.id+'"><div class="section-heading"><h3 id="heading-'+c.id+'">'+esc(c.name)+'</h3><span>'+products.length+'</span></div><p class="section-note">'+esc(c.note)+'</p><div class="product-grid">'+products.map(card).join('')+'</div></section>';}).join('');$('products').innerHTML=results?html:'<div class="empty-results"><h3>Dein Snack macht sich rar.</h3><p>Probiere einen anderen Suchbegriff oder schaue dir die ganze Speisekarte an.</p><button type="button" class="button secondary" style="margin-top:18px" data-action="reset">Alle Produkte zeigen</button></div>';}
