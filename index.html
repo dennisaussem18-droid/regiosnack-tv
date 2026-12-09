@@ -501,15 +501,49 @@ let wheel='<circle cx="200" cy="200" r="196" fill="#d5a548" stroke="#fff1bd" str
 ad.innerHTML='<div class="ground"></div><div class="tree" style="left:3%">🎄</div><div class="tree" style="right:3%">🎄</div><div class="gift" style="left:16%">🎁</div><div class="gift" style="right:16%">🎁</div><h1>Weihnachtsglücksrad</h1><div class="cart"><svg class="disc" viewBox="0 0 400 400">'+wheel+'</svg><div class="elf left">'+elf(1)+'</div><div class="elf right">'+elf(-1)+'</div></div><footer>Bis zu 40 % Rabatt · Kaffee oder Crêpe gratis<br>Jetzt bei RegioSnack mitmachen!</footer>';for(let i=0;i<36;i++){const e=document.createElement('span');e.className='snow';e.textContent='❄';e.style.cssText='left:'+((i*37)%100)+'%;font-size:'+(12+i%20)+'px;animation-duration:'+(7+i%8)+'s;animation-delay:-'+(i%12)+'s';ad.append(e)}
 window.rsElfAd=(on)=>{ad.hidden=!on||!!document.getElementById("christmasWheel")?.classList.contains("on")};
 })();</script><style>#rsElfAd .santaFlight{position:absolute;left:0;top:38%;width:68%;z-index:5;display:none;filter:drop-shadow(0 5px 5px #0006)}#rsElfAd .santaFlight.go{display:block;animation:rsSantaFly 5s linear both}#rsElfAd .santaFlight.back{display:block;animation:rsSantaFlyBack 5s linear both}#rsElfAd .santaFlight.back svg{transform:scaleX(-1)}@keyframes rsSantaFly{from{transform:translate(-110%,10%)}to{transform:translate(160%,-18%)}}@keyframes rsSantaFlyBack{from{transform:translate(160%,-18%)}to{transform:translate(-110%,10%)}}</style><script>(()=>{const ad=document.getElementById("rsElfAd");if(!ad)return;const f=document.createElement("div");f.className="santaFlight";f.innerHTML="<svg viewBox=\"0 0 820 245\" width=\"100%\"><g fill=\"#ffe5a0\"><text x=\"12\" y=\"106\" font-size=\"29\">✦</text><text x=\"44\" y=\"162\" font-size=\"20\">✧</text><text x=\"80\" y=\"70\" font-size=\"24\">✦</text><text x=\"103\" y=\"194\" font-size=\"15\">✦</text></g><g transform=\"translate(95 28)\"><path d=\"M9 115 Q20 160 60 163 H190 Q221 157 230 104 L209 113 L195 132 H64 L50 93Z\" fill=\"#b41d32\" stroke=\"#ffd678\" stroke-width=\"6\"/><path d=\"M20 171 Q20 192 55 192 H213 Q242 190 242 172\" fill=\"none\" stroke=\"#ffda7e\" stroke-width=\"8\" stroke-linecap=\"round\"/><path d=\"M66 158 L62 188 M182 158 L185 188\" stroke=\"#d6aa54\" stroke-width=\"6\"/><path d=\"M25 108 Q5 42 45 37 Q76 26 94 101Z\" fill=\"#b68b49\" stroke=\"#79562f\" stroke-width=\"3\"/><rect x=\"28\" y=\"46\" width=\"31\" height=\"32\" rx=\"3\" fill=\"#2b925a\"/><path d=\"M43 46 V78 M28 59 H59\" stroke=\"#ffdb72\" stroke-width=\"5\"/><path d=\"M100 121 Q85 70 114 60 Q151 45 177 81 L185 127Z\" fill=\"#cf2637\" stroke=\"#7e1d26\" stroke-width=\"3\"/><circle cx=\"144\" cy=\"43\" r=\"23\" fill=\"#ffc9a1\"/><path d=\"M122 44 Q110 82 145 87 Q176 78 166 43 Q146 60 122 44\" fill=\"#fff8e9\"/><path d=\"M119 31 Q113 1 144 3 Q174 3 182 24 L163 31Z\" fill=\"#d62539\"/><path d=\"M117 28 Q143 19 167 28\" stroke=\"#fff9ed\" stroke-width=\"10\" stroke-linecap=\"round\"/><circle cx=\"183\" cy=\"24\" r=\"8\" fill=\"#fff9ed\"/><circle cx=\"153\" cy=\"41\" r=\"3\" fill=\"#342323\"/><path d=\"M158 80 L194 69\" stroke=\"#d62539\" stroke-width=\"19\" stroke-linecap=\"round\"/><circle cx=\"198\" cy=\"68\" r=\"10\" fill=\"#fff8e9\"/><path d=\"M198 68 Q350 90 540 38\" stroke=\"#e8c97e\" stroke-width=\"2.5\" fill=\"none\"/></g><g transform=\"translate(345 52) scale(.93)\"><g stroke=\"#57301b\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><ellipse cx=\"70\" cy=\"99\" rx=\"43\" ry=\"25\" fill=\"#ad6b37\"/><path d=\"M92 90 L105 49 L125 58 L110 106\" fill=\"#ad6b37\"/><ellipse cx=\"120\" cy=\"49\" rx=\"24\" ry=\"15\" fill=\"#c38a50\"/><ellipse cx=\"139\" cy=\"52\" rx=\"10\" ry=\"7\" fill=\"#d62e32\"/><circle cx=\"123\" cy=\"45\" r=\"3\" fill=\"#211710\"/><path d=\"M108 35 L100 10 M104 24 L86 16 M102 18 L112 5 M120 34 L126 8 M124 23 L140 12\" fill=\"none\" stroke=\"#e5c494\" stroke-width=\"5\"/><path d=\"M44 116 L24 143 L5 147 M58 120 L74 142 L94 140 M87 117 L111 130 L129 120 M98 110 L120 101 L139 111\" fill=\"none\" stroke=\"#ad6b37\" stroke-width=\"9\"/><path d=\"M104 72 L117 77\" stroke=\"#bd202f\" stroke-width=\"9\"/><circle cx=\"112\" cy=\"82\" r=\"6\" fill=\"#ffd56c\"/></g></g><g transform=\"translate(490 36) scale(.93)\"><g stroke=\"#57301b\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><ellipse cx=\"70\" cy=\"99\" rx=\"43\" ry=\"25\" fill=\"#ad6b37\"/><path d=\"M92 90 L105 49 L125 58 L110 106\" fill=\"#ad6b37\"/><ellipse cx=\"120\" cy=\"49\" rx=\"24\" ry=\"15\" fill=\"#c38a50\"/><ellipse cx=\"139\" cy=\"52\" rx=\"10\" ry=\"7\" fill=\"#d62e32\"/><circle cx=\"123\" cy=\"45\" r=\"3\" fill=\"#211710\"/><path d=\"M108 35 L100 10 M104 24 L86 16 M102 18 L112 5 M120 34 L126 8 M124 23 L140 12\" fill=\"none\" stroke=\"#e5c494\" stroke-width=\"5\"/><path d=\"M44 116 L24 143 L5 147 M58 120 L74 142 L94 140 M87 117 L111 130 L129 120 M98 110 L120 101 L139 111\" fill=\"none\" stroke=\"#ad6b37\" stroke-width=\"9\"/><path d=\"M104 72 L117 77\" stroke=\"#bd202f\" stroke-width=\"9\"/><circle cx=\"112\" cy=\"82\" r=\"6\" fill=\"#ffd56c\"/></g></g><g transform=\"translate(635 20) scale(.93)\"><g stroke=\"#57301b\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><ellipse cx=\"70\" cy=\"99\" rx=\"43\" ry=\"25\" fill=\"#ad6b37\"/><path d=\"M92 90 L105 49 L125 58 L110 106\" fill=\"#ad6b37\"/><ellipse cx=\"120\" cy=\"49\" rx=\"24\" ry=\"15\" fill=\"#c38a50\"/><ellipse cx=\"139\" cy=\"52\" rx=\"10\" ry=\"7\" fill=\"#d62e32\"/><circle cx=\"123\" cy=\"45\" r=\"3\" fill=\"#211710\"/><path d=\"M108 35 L100 10 M104 24 L86 16 M102 18 L112 5 M120 34 L126 8 M124 23 L140 12\" fill=\"none\" stroke=\"#e5c494\" stroke-width=\"5\"/><path d=\"M44 116 L24 143 L5 147 M58 120 L74 142 L94 140 M87 117 L111 130 L129 120 M98 110 L120 101 L139 111\" fill=\"none\" stroke=\"#ad6b37\" stroke-width=\"9\"/><path d=\"M104 72 L117 77\" stroke=\"#bd202f\" stroke-width=\"9\"/><circle cx=\"112\" cy=\"82\" r=\"6\" fill=\"#ffd56c\"/></g></g><path d=\"M450 123 L595 107 L740 91\" stroke=\"#e9c47d\" stroke-width=\"3\" fill=\"none\"/></svg>";ad.append(f);let start=0,first=false,second=false;setInterval(()=>{if(ad.hidden){start=0;first=second=false;f.className="santaFlight";return}if(!start)start=Date.now();const t=(Date.now()-start)/1000;if(t>=45&&!first){first=true;f.className="santaFlight go"}if(t>=120&&!second){second=true;f.className="santaFlight back"}},100)})();</script><script>
-(()=>{const img=document.getElementById('rs-radar-image'),status=document.getElementById('rs-radar-status'),menu=img.closest('.menu');
+(()=>{
+let img=document.getElementById('rs-radar-image');
+const status=document.getElementById('rs-radar-status'),menu=img.closest('.menu'),preview=new URLSearchParams(location.search).has('preview');
 const step=300000,fmt=new Intl.DateTimeFormat('de-DE',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Berlin'});
-let lastTry=0,current=0,busy=false;
-const render=()=>{const fresh=current>0&&Date.now()-current<=20*60000;img.hidden=!fresh;status.textContent=fresh?'Daten: DWD · '+fmt.format(new Date(current))+' Uhr':'Daten: DWD · Radar gerade nicht verfügbar';};
-function loadFrame(time){return new Promise(resolve=>{const frame=new Image(),finish=ok=>{clearTimeout(timer);frame.onload=frame.onerror=null;resolve(ok?frame.src:null);},timer=setTimeout(()=>finish(false),45000);frame.onload=()=>finish(frame.naturalWidth===520&&frame.naturalHeight===385);frame.onerror=()=>finish(false);
-const params=new URLSearchParams({service:'WMS',version:'1.1.1',request:'GetMap',layers:'dwd:RADOLAN-RY',styles:'',bbox:'-308,-4253,-230,-4192',width:'520',height:'385',srs:'EPSG:1000001',format:'image/png',transparent:'true',exceptions:'application/vnd.ogc.se_xml',time:new Date(time).toISOString()});frame.src='https://maps.dwd.de/geoserver/ows?'+params;});}
-async function refresh(){if(document.hidden||new URLSearchParams(location.search).has('preview')&&!menu.classList.contains('show-weather'))return;
-if(current&&Date.now()-current>20*60000)render();const bucket=Math.floor((Date.now()-8*60000)/step)*step;if(busy||bucket===lastTry)return;lastTry=bucket;busy=true;
-try{for(const t of [bucket,bucket-step]){if(t<=current)break;const url=await loadFrame(t);if(url){current=t;img.src=url;break;}}}finally{busy=false;render();}}
-new MutationObserver(refresh).observe(menu,{attributes:true,attributeFilter:['class']});setInterval(refresh,20000);refresh();})();
+let lastTry=0,current=0,busy=false,retryAt=0;
+function render(message){
+ const fresh=current>0&&Date.now()-current<=20*60000;img.hidden=!fresh;
+ status.textContent=fresh?'Daten: DWD · '+fmt.format(new Date(current))+' Uhr':message;
+}
+function request(time,endpoint,onload){
+ const frame=new Image();
+ frame.onload=()=>onload(frame.naturalWidth===520&&frame.naturalHeight===385?frame:null);
+ frame.onerror=()=>onload(null);
+ const params=new URLSearchParams({service:'WMS',version:'1.1.1',request:'GetMap',layers:'dwd:RADOLAN-RY',styles:'',bbox:'-308,-4253,-230,-4192',width:'520',height:'385',srs:'EPSG:1000001',format:'image/png',transparent:'true',exceptions:'application/vnd.ogc.se_xml',time:new Date(time).toISOString()});
+ frame.src='https://maps.dwd.de/geoserver/'+endpoint+'?'+params;
+}
+function refresh(){
+ if(preview&&!menu.classList.contains('show-weather'))return;
+ const now=Date.now(),bucket=Math.floor((now-8*60000)/step)*step;
+ if(current&&now-current>20*60000)render('DWD-Radar vorübergehend nicht verfügbar');
+ if(busy||bucket<=current||(bucket===lastTry&&now<retryAt))return;
+ lastTry=bucket;busy=true;
+ let done=false,backupStarted=false,failures=0;
+ const useBackup=bucket-step>current;
+ const slow=setTimeout(()=>render('DWD antwortet langsam …'),7000);
+ const deadline=setTimeout(()=>finish(null,0),28000);
+ const backup=setTimeout(startBackup,4500);
+ function finish(frame,t){
+  if(done)return;done=true;busy=false;clearTimeout(slow);clearTimeout(backup);clearTimeout(deadline);
+  retryAt=Date.now()+(frame?90000:45000);
+  if(frame){current=t;frame.id=img.id;frame.alt='';frame.hidden=img.hidden;img.replaceWith(frame);img=frame;}
+  render('DWD-Radar vorübergehend nicht verfügbar');
+ }
+ function startBackup(){if(done||backupStarted||!useBackup)return;backupStarted=true;request(bucket-step,'dwd/wms',frame=>{if(frame)finish(frame,bucket-step);else if(++failures>=2)finish(null,0);});}
+ request(bucket,'ows',frame=>{
+  if(frame)finish(frame,bucket);
+  else if(++failures>=2||!useBackup)finish(null,0);
+  else startBackup();
+ });
+}
+new MutationObserver(refresh).observe(menu,{attributes:true,attributeFilter:['class']});
+document.addEventListener('visibilitychange',refresh);window.addEventListener('pageshow',refresh);
+setInterval(refresh,12000);refresh();
+})();
 </script>
 </body></html>
