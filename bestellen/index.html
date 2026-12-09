@@ -4,8 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#d82636">
-  <meta name="description" content="Die RegioSnack-Speisekarte am Bahnhof Langerwehe. Burger, Pommes, belegte Brötchen, Crêpes und Getränke auswählen und die Abholung im Testshop ausprobieren.">
-  <title>RegioSnack · Dein Snack am Bahnhof Langerwehe</title>
+  <meta name="description" content="Die RegioSnack-Speisekarte am Bahnhof Langerwehe. Burger, Pommes, belegte Brötchen, Crêpes und Getränke. Online vorbestellen ist noch nicht möglich.">
+  <title>RegioSnack · Speisekarte am Bahnhof Langerwehe</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='17' fill='%23d82636'/%3E%3Ctext x='32' y='43' text-anchor='middle' fill='white' font-family='Arial' font-weight='900' font-size='38'%3ER%3C/text%3E%3C/svg%3E">
   <style>:root{color-scheme:light;--red:#d82636;--red-dark:#b9192a;--ink:#202027;--muted:#686872;--line:#e9e9ed;--surface:#f7f7f9;--font:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
 *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:98px}body{margin:0;background:#fff;color:var(--ink);font:16px/1.5 var(--font);-webkit-font-smoothing:antialiased}body.modal-open{overflow:hidden}button,input,select,textarea{font:inherit}button,a{-webkit-tap-highlight-color:transparent}button{cursor:pointer}button:disabled{cursor:default}a{color:inherit;text-decoration:none}button{color:inherit}button,input,textarea,select{touch-action:manipulation}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #7474cf;outline-offset:4px}h1,h2,h3,p{margin:0}button{border:0}svg{display:block}.svg-definitions{position:absolute;width:0;height:0;overflow:hidden}.icon{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}.page-width{width:min(1240px,calc(100% - 80px));margin-inline:auto}.skip-link{position:fixed;left:12px;top:-60px;z-index:30;background:white;padding:12px}.skip-link:focus{top:12px}
@@ -26,7 +27,7 @@ dialog{border:0;border-radius:20px;padding:0;width:min(560px,calc(100% - 32px));
 @media(max-width:760px){.header-nav{display:none}.management-link{margin-left:auto}}
 @media(max-width:600px){.header-inner>.brand .brand-mark{display:none}.header-logo img{width:58px;height:58px}}
 @media(max-width:360px){.header-logo img{width:52px;height:52px}.header-inner{gap:8px}}
-</style>
+body{padding-bottom:0}.header-inner{justify-content:space-between}.product-card{padding-bottom:17px}.product-price{display:block;margin-top:8px}.catalog{padding-bottom:36px}@media(max-width:600px){.hero-art{min-height:180px}.test-notice{align-items:flex-start}} </style>
 </head>
 <body>
   <a class="skip-link" href="#speisekarte">Zur Speisekarte</a>
@@ -84,41 +85,32 @@ dialog{border:0;border-radius:20px;padding:0;width:min(560px,calc(100% - 32px));
   <header class="site-header">
     <div class="header-inner">
       <a href="#" class="brand" aria-label="RegioSnack Startseite"><span class="brand-mark">R<span>S</span></span><span class="wordmark">Regio<span>Snack</span><small>BAHNHOF LANGERWEHE</small></span></a>
-      <nav class="header-nav" aria-label="Hauptnavigation"><a class="nav-active" href="#speisekarte">Speisekarte</a><a href="#so-gehts">So geht’s</a></nav>
-      <button class="management-link" data-action="admin">Test-Verwaltung</button>
+      <nav class="header-nav" aria-label="Hauptnavigation"><a class="nav-active" href="#speisekarte">Speisekarte</a><a href="#abholung">Abholung</a></nav>
       <a class="header-logo" href="#" aria-label="RegioSnack Logo – Startseite"><img src="assets/regiosnack-logo.webp" alt="RegioSnack" width="160" height="160" decoding="async"></a>
     </div>
   </header>
   <main>
     <section class="hero" aria-labelledby="hero-title">
-      <div class="hero-copy"><span class="eyebrow"><span class="eyebrow-line"></span> DEINE PAUSE IN LANGERWEHE</span><h1 id="hero-title">Guter Hunger.<br><span>Gute Wahl.</span></h1><p>Dein Lieblingssnack direkt am Bahnhof.<br>Auswählen. Abholzeit wählen. Vorfreuen.</p><a class="button primary hero-cta" href="#speisekarte">Speisekarte entdecken</a><div class="hero-location"><svg class="icon"><use href="#icon-pin"/></svg> Bahnhof Langerwehe <span>·</span> Zum Mitnehmen</div></div>
-      <div class="hero-art" aria-hidden="true"><span class="hero-orbit"></span><span class="hero-label">LOKAL.<br>LECKER.<br><b>REGIOSNACK.</b></span><img class="hero-burger hero-burger-photo" src="assets/hamburger.webp" alt="" width="1000" height="667" fetchpriority="high" decoding="async"><span class="hero-sticker">120 g<br><b>hausgemacht</b></span></div>
+      <div class="hero-copy"><span class="eyebrow"><span class="eyebrow-line"></span> DEINE PAUSE IN LANGERWEHE</span><h1 id="hero-title">Guter Hunger.<br><span>Gute Wahl.</span></h1><p>Dein Lieblingssnack direkt am Bahnhof.<br>Schau dir unsere Speisekarte an und komm am Foodtruck vorbei.</p><a class="button primary hero-cta" href="#speisekarte">Speisekarte entdecken</a><div class="hero-location"><svg class="icon"><use href="#icon-pin"/></svg> Bahnhof Langerwehe <span>·</span> Zum Mitnehmen</div></div>
+      <div class="hero-art" aria-hidden="true"><span class="hero-orbit"></span><span class="hero-label">LOKAL.<br>LECKER.<br><b>REGIOSNACK.</b></span><img class="hero-burger hero-burger-photo" src="assets/hamburger.webp" alt="" width="1000" height="667" fetchpriority="high" decoding="async"></div>
     </section>
-    <div class="page-width"><div class="test-notice"><span class="test-label">TESTSHOP</span><p>Schau dich um und probiere deine Bestellung aus. Es entstehen keine echten Bestellungen oder Zahlungen.</p></div></div>
+    <div class="page-width" id="abholung"><div class="test-notice"><span class="test-label">BALD ONLINE</span><p><strong>Online-Bestellungen sind noch nicht möglich.</strong> Bis dahin bekommst du deine Snacks direkt bei uns am Foodtruck. Bei Fragen zu Allergenen sprich uns bitte vor der Bestellung vor Ort an.</p></div></div>
     <section id="speisekarte" class="catalog page-width" aria-labelledby="menu-title">
       <div class="catalog-heading"><div><span class="eyebrow">UNSERE SPEISEKARTE</span><h2 id="menu-title">Worauf hast du Hunger?</h2></div><label class="search"><svg class="icon"><use href="#icon-search"/></svg><input id="search" type="search" placeholder="Deinen Snack finden" aria-label="Produkte suchen" autocomplete="off"></label></div>
       <div id="categories" class="categories" role="group" aria-label="Produktkategorien"></div>
-      <div class="shop-layout"><div><div id="products"></div><p class="price-note">Alle Preise laut unserer Speisekarte. Kaltgetränkepreise inklusive 0,25 € Pfand. Produktbilder dienen der Veranschaulichung.</p></div>
-        <aside class="cart-panel" aria-labelledby="cart-title"><div class="cart-heading"><h2 id="cart-title">Deine Bestellung</h2><span id="cart-count" class="count-badge">0</span></div><div class="pickup-location"><svg class="icon"><use href="#icon-pin"/></svg><span>Abholung bei RegioSnack<small>Bahnhof Langerwehe</small></span></div><div id="cart-lines"></div><div id="cart-footer"></div></aside>
-      </div>
+      <div id="products"></div><noscript><p>Bitte aktiviere JavaScript, um die Speisekarte zu sehen.</p></noscript><p class="price-note">Die Preise der Pfandgetränke enthalten 0,25 € Pfand. Produktbilder dienen der Veranschaulichung.</p>
     </section>
-    <section id="so-gehts" class="how-it-works page-width" aria-labelledby="how-title"><div><span class="eyebrow">DEINE PAUSE, GANZ EINFACH</span><h2 id="how-title">Du wählst.<br>Wir freuen uns auf dich.</h2></div><div class="how-steps"><div><span class="step-icon"><svg class="icon"><use href="#icon-plus"/></svg></span><h3>Lieblingssnacks wählen</h3><p>Stöbere durch unsere Speisekarte und stelle dir deine Bestellung zusammen.</p></div><div><span class="step-icon"><svg class="icon"><use href="#icon-clock"/></svg></span><h3>Abholung planen</h3><p>Wähle deine Abholzeit und gib einen Namen für deine Bestellung an.</p></div><div><span class="step-icon"><svg class="icon"><use href="#icon-bag"/></svg></span><h3>Vor Ort genießen</h3><p>Dein Zwischenstopp für etwas Leckeres: RegioSnack am Bahnhof Langerwehe.</p></div></div></section>
   </main>
-  <footer class="site-footer page-width"><a class="footer-brand" href="#">Regio<span>Snack</span></a><p>Dein Snack. Dein Zwischenstopp. Bahnhof Langerwehe.</p><span>Click & Collect · Testversion</span></footer>
-  <div class="mobile-cart"><button class="button primary" data-action="checkout" id="mobile-cart-button"><span class="mobile-bag"><svg class="icon"><use href="#icon-bag"/></svg><span id="mobile-count">0</span></span><span>Warenkorb ansehen</span><strong id="mobile-total">0,00 €</strong></button></div>
-  <dialog id="checkout-dialog" aria-labelledby="checkout-title"><div class="dialog-heading"><div><span class="eyebrow">DEINE ABHOLUNG</span><h2 id="checkout-title">Fast bei uns.</h2></div><button class="icon-button" data-action="close" aria-label="Warenkorb schließen"><svg class="icon"><use href="#icon-close"/></svg></button></div><div class="dialog-content"><div id="checkout-lines" class="checkout-lines"></div><div class="checkout-total"><span>Gesamt</span><strong id="checkout-total"></strong></div><form id="order-form"><label for="customer">Dein Abholname</label><input id="customer" name="customer" required maxlength="60" autocomplete="given-name" placeholder="Wie heißt du?"><label for="pickup">Wann möchtest du abholen?</label><div class="select-wrap"><select id="pickup" name="pickup"><option>In 15 Minuten</option><option>In 30 Minuten</option><option>In 45 Minuten</option><option>In 60 Minuten</option></select><svg class="icon"><use href="#icon-chevron"/></svg></div><label for="payment">Wie möchtest du bezahlen?</label><div class="select-wrap"><select id="payment" name="payment"><option value="Bei Abholung (Test)">Bei Abholung (Test)</option><option value="Online-Zahlung (Simulation)">Online-Zahlung (Simulation)</option></select><svg class="icon"><use href="#icon-chevron"/></svg></div><label for="notes">Noch ein Wunsch? <span class="optional">Optional</span></label><textarea id="notes" name="notes" rows="2" maxlength="300" placeholder="Zum Beispiel: Bratwurst bitte mit Brötchen"></textarea><p class="checkout-notice">Du probierst gerade den Testshop aus. Deine Bestellung bleibt auf diesem Gerät und wird nicht an den Foodtruck gesendet. Es wird nichts bezahlt.</p><p id="form-error" class="form-error" role="alert" hidden></p><button class="button primary full-width" id="submit-order" type="submit">Testbestellung speichern</button></form></div></dialog>
-  <dialog id="confirmation-dialog" aria-labelledby="confirmation-title"><div class="confirmation"><span class="success-icon"><svg class="icon"><use href="#icon-check"/></svg></span><span class="eyebrow">DAS HAT GEKLAPPT</span><h2 id="confirmation-title">Sieht lecker aus!</h2><p>Deine Testbestellung wurde auf diesem Gerät gespeichert.</p><div id="confirmation-details" class="confirmation-details"></div><p class="checkout-notice">Es wurde keine echte Bestellung aufgegeben oder Zahlung ausgelöst.</p><button class="button primary full-width" data-action="close">Weiter stöbern</button><button class="button secondary full-width" data-action="admin">Testbestellung ansehen</button></div></dialog>
-  <dialog id="admin-dialog" class="admin-dialog" aria-labelledby="admin-title"><div class="dialog-heading"><div><span class="eyebrow">REGIOSNACK</span><h2 id="admin-title">Test-Verwaltung</h2></div><button class="icon-button" data-action="close" aria-label="Verwaltung schließen"><svg class="icon"><use href="#icon-close"/></svg></button></div><div class="dialog-content"><p class="checkout-notice">Hier siehst du die Testbestellungen dieses Geräts. Diese Ansicht ist noch kein geschützter Mitarbeiterzugang.</p><div id="orders"></div></div></dialog>
-  <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+  <footer class="site-footer page-width"><a class="footer-brand" href="#">Regio<span>Snack</span></a><p>Dein Snack. Dein Zwischenstopp. Bahnhof Langerwehe.</p><span>Online-Bestellung: demnächst</span></footer>
   <script>(() => {
   'use strict';
   // Preise in Cent, übernommen aus der RegioSnack-TV-Speisekarte.
   const MENU = [
-    {id:'hamburger',name:'Hamburger',category:'burger',price:750,description:'120 g · hausgemacht',art:'burger',image:'assets/hamburger.webp'},
-    {id:'cheeseburger',name:'Cheeseburger',category:'burger',price:850,description:'120 g · hausgemacht',art:'burger',image:'assets/cheeseburger.webp'},
-    {id:'roesti-burger',name:'Regio Rösti Burger',category:'burger',price:950,description:'120 g · hausgemacht',art:'burger',image:'assets/roesti-burger.webp'},
-    {id:'hamburger-menue',name:'Hamburger-Menü',category:'burger',price:1200,description:'Hausgemachter Burger mit Pommes',art:'burger'},
-    {id:'cheeseburger-menue',name:'Cheeseburger-Menü',category:'burger',price:1300,description:'Hausgemachter Burger mit Pommes',art:'burger'},
+    {id:'hamburger',name:'Hamburger',category:'burger',price:750,description:'Burger im Brötchen',art:'burger',image:'assets/hamburger.webp'},
+    {id:'cheeseburger',name:'Cheeseburger',category:'burger',price:850,description:'Burger im Brötchen',art:'burger',image:'assets/cheeseburger.webp'},
+    {id:'roesti-burger',name:'Regio Rösti Burger',category:'burger',price:950,description:'Burger im Brötchen',art:'burger',image:'assets/roesti-burger.webp'},
+    {id:'hamburger-menue',name:'Hamburger-Menü',category:'burger',price:1200,description:'Burger mit Pommes',art:'burger'},
+    {id:'cheeseburger-menue',name:'Cheeseburger-Menü',category:'burger',price:1300,description:'Burger mit Pommes',art:'burger'},
     {id:'roesti-menue',name:'Rösti-Menü',category:'burger',price:1400,description:'Regio Rösti Burger mit Pommes',art:'burger'},
     {id:'bratwurst',name:'Bratwurst',category:'pommes',price:450,description:'Senf inklusive · auf Wunsch mit Brötchen',art:'sausage',image:'assets/bratwurst.webp'},
     {id:'bratwurst-pommes',name:'Bratwurst + Pommes',category:'pommes',price:900,description:'Mit einer Portion Pommes',art:'sausage',image:'assets/bratwurst-pommes.webp'},
@@ -148,8 +140,8 @@ dialog{border:0;border-radius:20px;padding:0;width:min(560px,calc(100% - 32px));
     {id:'cola',name:'Cola',category:'kalt',price:250,description:'0,5 l',art:'drink',image:'assets/cola.webp'},
     {id:'cola-zero-05',name:'Cola Zero 0,5 l',category:'kalt',price:250,description:'Inklusive Pfand',art:'drink',image:'assets/cola-zero-05.webp'},
     {id:'fanta',name:'Fanta',category:'kalt',price:250,description:'0,5 l',art:'drink',image:'assets/fanta.webp'},
-    {id:'vio-still',name:'ViO Still',category:'kalt',price:200,description:'0,5 l',art:'drink',image:'assets/vio-still.webp'},
-    {id:'vio-medium',name:'ViO Medium',category:'kalt',price:200,description:'0,5 l',art:'drink',image:'assets/vio-medium.webp'},
+    {id:'vio-still',name:'Gerolsteiner Still',category:'kalt',price:200,description:'0,5 l',art:'drink'},
+    {id:'vio-medium',name:'Gerolsteiner Medium',category:'kalt',price:200,description:'0,5 l',art:'drink'},
     {id:'red-bull',name:'Red Bull',category:'kalt',price:300,description:'0,25 l',art:'drink',image:'assets/red-bull.webp'},
     {id:'red-bull-zero',name:'Red Bull Zero',category:'kalt',price:300,description:'0,25 l',art:'drink',image:'assets/red-bull-zero.webp'},
     {id:'monster-original',name:'Monster Original',category:'kalt',price:350,description:'Energy Drink',art:'drink',image:'assets/monster-original.webp'},
@@ -159,57 +151,26 @@ dialog{border:0;border-radius:20px;padding:0;width:min(560px,calc(100% - 32px));
     {id:'capri-kirsche',name:'Capri-Sun Kirsche',category:'kalt',price:100,description:'Kirsche',art:'drink'}
   ];
   const CATEGORIES = [
-    {id:'burger',name:'Burger',note:'120 g hausgemacht · auch als Menü mit Pommes'},
+    {id:'burger',name:'Burger',note:'Auch als Menü mit Pommes'},
     {id:'pommes',name:'Wurst & Pommes',note:'Bratwurst auf Wunsch mit Brötchen · Senf inklusive'},
     {id:'broetchen',name:'Belegte Brötchen',note:'Frisch belegt · solange der Vorrat reicht'},
     {id:'crepes',name:'Crêpes',note:'Süß oder herzhaft – du hast die Wahl'},
     {id:'heiss',name:'Heißgetränke',note:'Eine kleine Auszeit für dich'},
-    {id:'kalt',name:'Kalte Getränke',note:'Alle Preise inklusive 0,25 € Pfand'}
+    {id:'kalt',name:'Kalte Getränke',note:'Bei Pfandgetränken inklusive 0,25 € Pfand'}
   ];
-  const CART_KEY='regiosnack-cart-v2';
-  const ORDERS_KEY='regiosnack-demo-orders';
-  const STATUSES=['Neu','Angenommen','Abholbereit','Abgeholt','Abgelehnt'];
   const $=id=>document.getElementById(id);
-  const byId=new Map(MENU.map(p=>[p.id,p]));
   const euro=new Intl.NumberFormat('de-DE',{style:'currency',currency:'EUR'});
   const money=cents=>euro.format(cents/100);
   const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const icon=name=>'<svg class="icon" aria-hidden="true"><use href="#icon-'+name+'"/></svg>';
   const normalize=s=>s.toLocaleLowerCase('de-DE').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ß/g,'ss');
-  function read(key,fallback){try{const v=JSON.parse(localStorage.getItem(key));return v??fallback;}catch{return fallback;}}
-  function write(key,value){try{localStorage.setItem(key,JSON.stringify(value));return true;}catch{return false;}}
-  function readCart(){const saved=read(CART_KEY,{});const clean={};if(saved&&typeof saved==='object'&&!Array.isArray(saved)){for(const [id,n] of Object.entries(saved)){if(byId.has(id)&&Number.isInteger(n)&&n>0)clean[id]=Math.min(99,n);}}return clean;}
-  let cart=readCart(),category='all',query='',toastTimer;
-  const cartItems=()=>MENU.filter(p=>cart[p.id]).map(p=>({...p,quantity:cart[p.id]}));
-  const total=()=>cartItems().reduce((n,p)=>n+p.price*p.quantity,0);
-  const count=()=>Object.values(cart).reduce((a,b)=>a+b,0);
-  function notify(message){$('toast').textContent=message;$('toast').classList.add('visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('visible'),2400);}
-  function quantity(p,card=false){const n=cart[p.id]||0;return '<div class="'+(card?'card-quantity':'quantity-controls')+'" aria-label="Menge für '+esc(p.name)+'"><button type="button" data-action="remove" data-id="'+p.id+'" aria-label="'+esc(p.name)+' um eins reduzieren">'+icon('minus')+'</button><span>'+n+'</span><button type="button" data-action="add" data-id="'+p.id+'" aria-label="'+esc(p.name)+' einmal hinzufügen"'+(n>=99?' disabled':'')+'>'+icon('plus')+'</button></div>';}
+  let category='all',query='';
   function renderCategories(){const counts=new Map(CATEGORIES.map(c=>[c.id,MENU.filter(p=>p.category===c.id).length]));$('categories').innerHTML=[{id:'all',name:'Alles',count:MENU.length},...CATEGORIES.map(c=>({...c,count:counts.get(c.id)}))].map(c=>'<button type="button" class="category-button'+(category===c.id?' active':'')+'" data-action="category" data-category="'+c.id+'" aria-pressed="'+(category===c.id)+'">'+esc(c.name)+'<span class="category-number">'+c.count+'</span></button>').join('');}
   function productImage(p){return '<div class="product-art '+p.art+(p.image?' has-photo':'')+'"'+(p.image?'':' aria-hidden="true"')+'>'+(p.image?'<img src="'+esc(p.image)+'" alt="'+esc(p.name)+'" loading="lazy" decoding="async">':'<svg viewBox="0 0 400 300"><use href="#food-'+p.art+'"/></svg>')+'</div>';}
-  function card(p){const qty=cart[p.id]||0;const portrait=p.image&&(p.category==='kalt'||p.id==='latte-macchiato');return '<article class="product-card'+(portrait?' portrait-photo':'')+'" data-product="'+p.id+'"><div class="product-copy"><h4>'+esc(p.name)+'</h4><p class="product-description">'+esc(p.description)+'</p><strong class="product-price">'+money(p.price)+'</strong></div>'+productImage(p)+(qty?quantity(p,true):'<button type="button" class="add-button" data-action="add" data-id="'+p.id+'" aria-label="'+esc(p.name)+' zum Warenkorb hinzufügen">'+icon('plus')+'</button>')+'</article>';}
+  function card(p){const portrait=p.image&&(p.category==='kalt'||p.id==='latte-macchiato');return '<article class="product-card'+(portrait?' portrait-photo':'')+'" data-product="'+esc(p.id)+'"><div class="product-copy"><h4>'+esc(p.name)+'</h4><p class="product-description">'+esc(p.description)+'</p><strong class="product-price">'+money(p.price)+'</strong></div>'+productImage(p)+'</article>';}
   function renderProducts(){const term=normalize(query.trim());let results=0;const html=CATEGORIES.filter(c=>category==='all'||category===c.id).map(c=>{const products=MENU.filter(p=>p.category===c.id&&(!term||normalize(p.name+' '+p.description+' '+c.name).includes(term)));results+=products.length;if(!products.length)return '';return '<section class="product-section" aria-labelledby="heading-'+c.id+'"><div class="section-heading"><h3 id="heading-'+c.id+'">'+esc(c.name)+'</h3><span>'+products.length+'</span></div><p class="section-note">'+esc(c.note)+'</p><div class="product-grid">'+products.map(card).join('')+'</div></section>';}).join('');$('products').innerHTML=results?html:'<div class="empty-results"><h3>Dein Snack macht sich rar.</h3><p>Probiere einen anderen Suchbegriff oder schaue dir die ganze Speisekarte an.</p><button type="button" class="button secondary" style="margin-top:18px" data-action="reset">Alle Produkte zeigen</button></div>';}
-  function cartLine(p){return '<div class="cart-line" data-product="'+p.id+'"><div class="cart-line-top"><span>'+esc(p.name)+'</span><strong>'+money(p.price*p.quantity)+'</strong></div><div class="cart-line-bottom"><span class="unit-price">'+money(p.price)+' pro Stück</span>'+quantity(p)+'</div></div>';}
-  function renderCart(){const lines=cartItems();const n=count(),sum=total();$('cart-count').textContent=n;$('cart-lines').innerHTML=lines.length?lines.map(cartLine).join(''):'<div class="cart-empty"><span class="empty-bag">'+icon('bag')+'</span><h3>Deine Pause wartet schon.</h3><p>Such dir etwas Leckeres aus.<br>Deine Auswahl landet hier.</p></div>';$('cart-footer').innerHTML='<div class="cart-total"><span>Gesamt</span><strong>'+money(sum)+'</strong></div><button type="button" class="button primary full-width" data-action="checkout"'+(!n?' disabled':'')+'>Zur Abholung</button><p class="cart-hint">Abholzeit im nächsten Schritt auswählen</p>';$('mobile-count').textContent=n;$('mobile-total').textContent=money(sum);$('mobile-cart-button').disabled=!n;$('checkout-lines').innerHTML=lines.length?lines.map(cartLine).join(''):'<p style="padding-top:20px;color:var(--muted)">Dein Warenkorb ist leer. Wähle zuerst etwas aus der Speisekarte aus.</p>';$('checkout-total').textContent=money(sum);$('submit-order').disabled=!n;}
-  function render(){renderCategories();renderProducts();renderCart();}
-  function changeQuantity(id,delta,announce=true){if(!byId.has(id))return;const old=cart[id]||0;const next=Math.max(0,Math.min(99,old+delta));if(old===next)return;if(next)cart[id]=next;else delete cart[id];write(CART_KEY,cart);renderProducts();renderCart();if(announce&&delta>0)notify(byId.get(id).name+' im Warenkorb');}
-  function openDialog(id){document.querySelectorAll('dialog[open]').forEach(d=>d.close());const dialog=$(id);dialog.showModal();document.body.classList.add('modal-open');}
-  function getOrders(){const data=read(ORDERS_KEY,[]);return Array.isArray(data)?data.filter(o=>o&&typeof o==='object'&&o.id!=null):[];}
-  function orderTotal(o){return Number.isFinite(o.totalCents)?Math.max(0,Math.round(o.totalCents)):Number.isFinite(o.total)?Math.max(0,Math.round(o.total*100)):0;}
-  function renderOrders(){const orders=getOrders();$('orders').innerHTML=orders.length?orders.map(o=>{const status=STATUSES.includes(o.status)?o.status:'Neu';const style=status==='Abholbereit'?' ready':status==='Abgelehnt'?' declined':'';const lines=Array.isArray(o.lines)?o.lines.filter(x=>typeof x==='string'):[];return '<article class="admin-card"><div class="admin-card-header"><h3>'+esc(o.code||'#'+o.id)+' · '+esc(o.name)+'</h3><span class="order-status'+style+'">'+esc(status)+'</span></div><ul>'+lines.map(l=>'<li>'+esc(l)+'</li>').join('')+'</ul><strong>'+money(orderTotal(o))+'</strong><p>'+esc(o.pickup)+' · '+esc(o.payment)+'</p>'+(o.notes?'<p>Wunsch: '+esc(o.notes)+'</p>':'')+'<div class="admin-actions">'+STATUSES.filter(s=>s!=='Neu').map(s=>'<button type="button" data-action="status" data-order="'+esc(o.id)+'" data-status="'+s+'"'+(s===status?' disabled':'')+'>'+s+'</button>').join('')+'</div></article>';}).join(''):'<div class="cart-empty"><span class="empty-bag">'+icon('bag')+'</span><h3>Noch keine Testbestellungen</h3><p>Probiere die Bestellung im Shop aus.<br>Danach findest du sie hier.</p></div>';}
-  document.addEventListener('click',event=>{const button=event.target.closest('[data-action]');if(!button||button.disabled)return;const action=button.dataset.action,id=button.dataset.id;const scope=button.closest('[id]')?.id;const product=button.closest('[data-product]')?.dataset.product;
-    if(action==='add'||action==='remove'){changeQuantity(id,action==='add'?1:-1);if(event.detail===0){const root=scope?$(scope):document;const match=root?.querySelector('[data-product="'+product+'"] [data-action="'+action+'"]');if(match)match.focus({preventScroll:true});}}
-    if(action==='category'){category=button.dataset.category;renderCategories();renderProducts();if(event.detail===0)$('categories').querySelector('[data-category="'+category+'"]').focus({preventScroll:true});}
-    if(action==='reset'){query='';category='all';$('search').value='';render();$('search').focus({preventScroll:true});}
-    if(action==='checkout'&&count()){renderCart();$('form-error').hidden=true;openDialog('checkout-dialog');}
-    if(action==='close')button.closest('dialog')?.close();
-    if(action==='admin'){renderOrders();openDialog('admin-dialog');}
-    if(action==='status'&&STATUSES.includes(button.dataset.status)){const orders=getOrders();const order=orders.find(o=>String(o.id)===button.dataset.order);if(order){order.status=button.dataset.status;if(write(ORDERS_KEY,orders)){renderOrders();notify('Testbestellung: '+order.status);}else notify('Die Änderung konnte auf diesem Gerät nicht gespeichert werden.');}}
-  });
+  function render(){renderCategories();renderProducts();}
+  document.addEventListener('click',event=>{const b=event.target.closest('button[data-action]');if(!b)return;if(b.dataset.action==='category'){category=b.dataset.category;render();if(event.detail===0)$('categories').querySelector('[data-category="'+category+'"]')?.focus({preventScroll:true});}else if(b.dataset.action==='reset'){query='';category='all';$('search').value='';render();$('search').focus();}});
   $('search').addEventListener('input',event=>{query=event.target.value;renderProducts();});
-  document.querySelectorAll('dialog').forEach(dialog=>{dialog.addEventListener('close',()=>{if(!document.querySelector('dialog[open]'))document.body.classList.remove('modal-open');});dialog.addEventListener('click',event=>{if(event.target!==dialog)return;const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close();});});
-  $('order-form').addEventListener('submit',event=>{event.preventDefault();const name=$('customer').value.trim();if(!count())return;if(!name){$('form-error').textContent='Bitte gib einen Abholnamen ein.';$('form-error').hidden=false;$('customer').focus();return;}const stamp=Date.now();const order={id:typeof crypto.randomUUID==='function'?crypto.randomUUID():String(stamp)+'-'+Math.random().toString(36).slice(2,9),code:'RS-'+stamp.toString(36).slice(-6).toUpperCase(),createdAt:new Date(stamp).toISOString(),name,pickup:$('pickup').value,payment:$('payment').value,notes:$('notes').value.trim(),details:cartItems().map(p=>({id:p.id,name:p.name,quantity:p.quantity,unitPrice:p.price})),lines:cartItems().map(p=>p.quantity+' × '+p.name),totalCents:total(),total:total()/100,status:'Neu'};const orders=getOrders();orders.unshift(order);if(!write(ORDERS_KEY,orders)){$('form-error').textContent='Die Testbestellung konnte nicht gespeichert werden. Bitte erlaube das Speichern von Websitedaten und versuche es erneut.';$('form-error').hidden=false;return;}cart={};write(CART_KEY,cart);renderProducts();renderCart();$('order-form').reset();$('form-error').hidden=true;$('confirmation-details').innerHTML='<strong>'+esc(order.code)+'</strong>'+esc(order.name)+' · '+esc(order.pickup)+'<br>'+money(order.totalCents)+' · Abholung am Bahnhof Langerwehe';openDialog('confirmation-dialog');});
-  window.addEventListener('storage',event=>{if(event.key===CART_KEY||event.key===null){cart=readCart();renderProducts();renderCart();}if((event.key===ORDERS_KEY||event.key===null)&&$('admin-dialog').open)renderOrders();});
   render();
 })();
 </script>
