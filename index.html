@@ -87,6 +87,7 @@ header{display:flex;align-items:center;justify-content:space-between;padding:0 1
 .rs-radar figcaption{font-size:clamp(12px,1.22vw,24px);font-weight:850;margin:0 0 .45vh}
 .rs-radar-map{position:relative;width:min(100%,36vh);margin:auto;aspect-ratio:520/385;overflow:hidden;border-radius:7px;background:repeating-linear-gradient(0deg,transparent 0 24%,#476170 24.5% 25%),repeating-linear-gradient(90deg,#172e3c 0 24%,#476170 24.5% 25%)}
 .rs-radar-map svg,.rs-radar-map img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
+#rs-radar-image{transform-origin:0 0;transform:translate(-6.2159233%,-0.3502796%) matrix(1.0604708,-0.0667490,0.0810795,1.1083038,0,0)}
 .rs-radar-map [hidden]{display:none}.rs-radar-map .radar-regions{opacity:.55}.rs-radar-map svg{pointer-events:none}
 .rs-radar-map svg text{font:700 29px Arial,sans-serif;fill:#fff;stroke:#122530;stroke-width:6px;stroke-linejoin:round;paint-order:stroke}
 .rs-radar-map svg .radar-here{fill:#ffe08b;font-size:33px;font-weight:900}
@@ -505,7 +506,7 @@ const step=300000,fmt=new Intl.DateTimeFormat('de-DE',{hour:'2-digit',minute:'2-
 let lastTry=0,current=0,busy=false;
 const render=()=>{const fresh=current>0&&Date.now()-current<=20*60000;img.hidden=!fresh;status.textContent=fresh?'Daten: DWD · '+fmt.format(new Date(current))+' Uhr':'Daten: DWD · Radar gerade nicht verfügbar';};
 function loadFrame(time){return new Promise(resolve=>{const frame=new Image(),finish=ok=>{clearTimeout(timer);frame.onload=frame.onerror=null;resolve(ok?frame.src:null);},timer=setTimeout(()=>finish(false),45000);frame.onload=()=>finish(frame.naturalWidth===520&&frame.naturalHeight===385);frame.onerror=()=>finish(false);
-const params=new URLSearchParams({service:'WMS',version:'1.1.1',request:'GetMap',layers:'dwd:RADOLAN-RY',styles:'',bbox:'5.86,50.58,6.86,51.05',width:'520',height:'385',srs:'EPSG:4326',format:'image/png',transparent:'true',exceptions:'application/vnd.ogc.se_xml',time:new Date(time).toISOString()});frame.src='https://maps.dwd.de/geoserver/ows?'+params;});}
+const params=new URLSearchParams({service:'WMS',version:'1.1.1',request:'GetMap',layers:'dwd:RADOLAN-RY',styles:'',bbox:'-308,-4253,-230,-4192',width:'520',height:'385',srs:'EPSG:1000001',format:'image/png',transparent:'true',exceptions:'application/vnd.ogc.se_xml',time:new Date(time).toISOString()});frame.src='https://maps.dwd.de/geoserver/ows?'+params;});}
 async function refresh(){if(document.hidden||new URLSearchParams(location.search).has('preview')&&!menu.classList.contains('show-weather'))return;
 if(current&&Date.now()-current>20*60000)render();const bucket=Math.floor((Date.now()-8*60000)/step)*step;if(busy||bucket===lastTry)return;lastTry=bucket;busy=true;
 try{for(const t of [bucket,bucket-step]){if(t<=current)break;const url=await loadFrame(t);if(url){current=t;img.src=url;break;}}}finally{busy=false;render();}}
