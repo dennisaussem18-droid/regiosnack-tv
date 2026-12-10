@@ -193,7 +193,7 @@ body>main>header>div:first-child{max-width:35%;overflow:hidden}body>main>header 
 #rs-conductor[data-kind=platform] #rs-conductor-glyph{background:#a92132}
 #rs-conductor[data-kind=platform] .rs-conductor-kicker{color:#8e192b}
 #rs-conductor[data-kind=delay] .rs-bean-sign{background:linear-gradient(145deg,#fff2d6,#f6ca83);border-color:#bc754b}
-#rs-conductor[data-kind=delay] #rs-conductor-glyph{background:#713e32}
+#rs-conductor[data-kind=delay] #rs-conductor-glyph{background:#713e32;font-size:clamp(15px,1.7vw,34px);line-height:1.15;max-width:100%;white-space:normal}
 #rs-conductor[data-kind=close] .rs-conductor-cap,#rs-conductor[data-kind=delay] .rs-conductor-cap{display:none}
 .rs-conductor-rollo{display:none;position:absolute;z-index:1;left:8%;top:-1%;width:84%;height:44%;border:5px solid #884e30;border-bottom:8px solid #633019;border-radius:6px;transform-origin:top;background:repeating-linear-gradient(#8b4e34 0%,#8b4e34 4%,#facb7d 6%,#dda65c 15%);box-shadow:0 6px 12px #0009;animation:rs-conductor-rollo 12s both}
 #rs-conductor[data-kind=close] .rs-conductor-rollo{display:block}
@@ -275,7 +275,7 @@ body>main>header>div:first-child{max-width:35%;overflow:hidden}body>main>header 
       return [demo?"Vorschau · "+route:route,t.platform?"Gleis "+t.platform:"","Ankunft in ca. "+minutes+(minutes===1?" Minute":" Minuten")];
     }
     const headline=t.kind==="platform"?"Jetzt Gleis "+t.platform:
-      t.kind==="delay"?"+"+t.delay+" Min.":
+      t.kind==="delay"?t.delay+" Min. Verspätung":
       "Feierabend!";
     const subline=t.kind==="close"?t.detail:t.line+" nach "+t.to;
     return [demo?"Vorschau":"",headline,subline];
