@@ -445,8 +445,8 @@ async function loadManifest(){if(!manifest)manifest=await deadline(fetch('bahn-a
 let clipCache=new Map();
 // Boost only the stitched train voice, with headroom for peaks.
 function trainSample(sample){
-  const boosted=sample*1.65, peak=Math.abs(boosted);
-  return peak<=0.78?boosted:Math.sign(boosted)*(0.78+0.20*(1-Math.exp(-(peak-0.78)/0.20)));
+  const boosted=sample*3.2, peak=Math.abs(boosted);
+  return peak<=0.68?boosted:Math.sign(boosted)*(0.68+0.30*(1-Math.exp(-(peak-0.68)/0.30)));
 }
 async function clip(f){if(!clipCache.has(f))clipCache.set(f,fetch('bahn-audio/'+f).then(r=>{if(!r.ok)throw Error('Audio download');return r.arrayBuffer()}).then(b=>ctx.decodeAudioData(b)).catch(e=>{clipCache.delete(f);throw e}));return clipCache.get(f)}
 async function play(keys){const files=keys.map(k=>manifest[k]);if(files.some(f=>!f))return false;const buffers=await Promise.all(files.map(clip));if(!enabled)return false;window.rsRadioControl?.duck('train',true);window.rsLiveStream?.duck('train',true);status.textContent='Bahn-Durchsage';try{const rate=ctx.sampleRate,parts=buffers.map(b=>{const s=b.getChannelData(0);let first=0,end=s.length;while(first<end&&Math.abs(s[first])<0.0015)first++;while(end>first&&Math.abs(s[end-1])<0.0015)end--;return s.subarray(Math.max(0,first-Math.round(rate*.035)),Math.min(s.length,end+Math.round(rate*.045)))});const total=parts.reduce((n,p)=>n+p.length,0);if(!total)return false;const merged=ctx.createBuffer(1,total,rate);let pos=0;const output=merged.getChannelData(0);for(const p of parts){for(let i=0;i<p.length;i++)output[pos++]=trainSample(p[i]);}if(ctx.state!=='running')await deadline(ctx.resume(),2800,'Ton in Silk nicht freigegeben');const source=ctx.createBufferSource();source.buffer=merged;source.playbackRate.value=1;source.connect(ctx.destination);try{await deadline(new Promise(ok=>{source.onended=ok;source.start();}),Math.ceil(merged.duration*1000)+5000,'Bahn-Durchsage unterbrochen');}finally{try{source.stop()}catch(_){}source.disconnect()}return true}finally{window.rsRadioControl?.duck('train',false);window.rsLiveStream?.duck('train',false);status.textContent=enabled?'Bahn an':''}}
