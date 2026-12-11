@@ -172,6 +172,7 @@ body{padding-bottom:0}.header-inner{justify-content:space-between}.product-card{
   function renderCategories(){const counts=new Map(CATEGORIES.map(c=>[c.id,MENU.filter(p=>p.category===c.id).length]));$('categories').innerHTML=[{id:'all',name:'Alles',count:MENU.length},...CATEGORIES.map(c=>({...c,count:counts.get(c.id)}))].map(c=>'<button type="button" class="category-button'+(category===c.id?' active':'')+'" data-action="category" data-category="'+c.id+'" aria-pressed="'+(category===c.id)+'">'+esc(c.name)+'<span class="category-number">'+c.count+'</span></button>').join('');}
   function productImage(p){return '<div class="product-art '+p.art+(p.image?' has-photo':'')+'"'+(p.image?'':' aria-hidden="true"')+'>'+(p.image?'<img src="'+esc(p.image)+'" alt="'+esc(p.name)+'" loading="lazy" decoding="async">':'<svg viewBox="0 0 400 300"><use href="#food-'+p.art+'"/></svg>')+'</div>';}
   const CHECKED_COMPONENTS = {
+    gouda:['Junger Gouda','Enthält Milch (Kuhmilch).'],
     bun:['Burgerbrötchen','Enthält Weizen (Gluten), Ei und Milch. Kann Spuren von Sesam enthalten.'],
     patty:['Rindfleischpatty','Kann Spuren von Sellerie und Senf enthalten.'],
     homann:['Burgersoße (Homann)','Enthält Milch. Kann Spuren von Senf, Ei, Sellerie und Sesam enthalten.'],
@@ -188,12 +189,13 @@ body{padding-bottom:0}.header-inner{justify-content:space-between}.product-card{
   const COMPONENTS_BY_PRODUCT = {
     hamburger:B,cheeseburger:B,'roesti-burger':R,'hamburger-menue':[...B,...P],'cheeseburger-menue':[...B,...P],'roesti-menue':[...R,...P],
     bratwurst:W,'bratwurst-pommes':[...W,...P],'pommes-klein':P,'pommes-gross':P,'pommes-spezial':P,
-    'broetchen-kaese':S,'broetchen-schinken':S,'broetchen-salami':S,'broetchen-pute':S,'broetchen-spiegelei':['egg',...S],'broetchen-chicken':S
+    'broetchen-kaese':['gouda',...S],'crepe-kaese-schinken':['gouda'],'broetchen-schinken':S,'broetchen-salami':S,'broetchen-pute':S,'broetchen-spiegelei':['egg',...S],'broetchen-chicken':S
   };
   const CHECK_PENDING = {
     burger:'Weitere Zutaten, Extras und die Zubereitung werden noch geprüft.',
     pommes:'Frittieröl, mögliche Übertragung bei der Zubereitung und weitere Extras sind noch nicht abschließend geprüft.',
-    broetchen:'Brötchen und weitere Beläge sind noch nicht abschließend geprüft.'
+    broetchen:'Brötchen und weitere Beläge sind noch nicht abschließend geprüft.',
+    crepes:'Crêpeteig und weitere Zutaten sind noch nicht abschließend geprüft.'
   };
   const CHECK_PENDING_BY_PRODUCT = {
     cheeseburger:'Die verwendeten Käsescheiben sind noch nicht anhand des Etiketts geprüft.',
