@@ -72,7 +72,7 @@
   }
   const own=win.rsLiveStreamController?.attach(win,{remote:true,...demo});
   if(!own)return;
-  const privateSource={source:WDR_URL,title:"WDR 2 WEIHNACHTSWUNDER · LIVE",loop:false,holdPicture:true,continuous:true,mutedAutoplay:true,adapter:playback};
+  const privateSource={source:WDR_URL,title:"WDR 2 WEIHNACHTSWUNDER · LIVE",loop:false,holdPicture:true,pinPicture:true,continuous:true,mutedAutoplay:true,adapter:playback};
   let wdrRunning=false, commandSince=null, localSince=null;
   own.wdrAudioPriority=()=>wdrRunning&&["picture","audio"].includes(own.state());
   const update=own.update;
@@ -88,7 +88,7 @@
     wdrRunning=isWdr&&value.privateConfirmed===true&&value.since>=WDR_START&&now>=WDR_START&&now<WDR_END;
     win.rsWdrPrivateLocked=!!(isWdr&&!wdrRunning&&now>=WDR_START&&now<WDR_END);
     if(wdrRunning){
-      // A reopened TV should lead with the picture even if the command has been on for a while.
+      // Preserve the same player session across remote heartbeats.
       if(commandSince!==value.since){commandSince=value.since;localSince=now;}
       own.setRemote({...value,since:localSince},now,privateSource);
     }else{
