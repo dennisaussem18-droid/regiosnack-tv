@@ -5,14 +5,6 @@
   // The official WDR 2 event feed, not the linear WDR television channel.
   const WDR_URL="https://wdrevent.akamaized.net/hls/live/2016699/wdr_msl4_wdrevent4/master.m3u8";
   const WDR_START=Date.parse("2026-12-12T00:00:00+01:00"), WDR_END=Date.parse("2026-12-16T22:00:00+01:00");
-  const onsiteParam=new URLSearchParams(win.location.search).get("vorort");
-  const onsiteKey="rsWdrOnsite2026";
-  function atOnsiteDisplay(authorized){
-    if(!authorized)return false;
-    if(onsiteParam==="0"){try{win.localStorage.removeItem(onsiteKey);}catch{}return false;}
-    if(onsiteParam==="1"){try{win.localStorage.setItem(onsiteKey,"1");}catch{}return true;}
-    try{return win.localStorage.getItem(onsiteKey)==="1";}catch{return false;}
-  }
   const HLS_URL="https://cdn.jsdelivr.net/npm/hls.js@1.7.4/dist/hls.min.js";
   const HLS_SRI="sha384-p9vgU/7IYJWd3I4STrtqxqR/2cAQlhIX7D/HrTnIMEjjcUox165b7se7sxmm3zDg";
   let sdk=null;
@@ -92,9 +84,8 @@
     const now=Date.now();
     const requested=ok===true&&value?.on===true&&Number.isSafeInteger(value.since)&&value.since>0&&value.since<=now+10000;
     const isWdr=requested&&value.kind==="wdr-private";
-    const onsite=atOnsiteDisplay(ok===true);
-    wdrRunning=onsite&&isWdr&&value.privateConfirmed===true&&value.since>=WDR_START&&now>=WDR_START&&now<WDR_END;
-    win.rsWdrPrivateLocked=!!(onsite&&isWdr&&!wdrRunning&&now>=WDR_START&&now<WDR_END);
+    wdrRunning=isWdr&&value.privateConfirmed===true&&value.since>=WDR_START&&now>=WDR_START&&now<WDR_END;
+    win.rsWdrPrivateLocked=!!(isWdr&&!wdrRunning&&now>=WDR_START&&now<WDR_END);
     if(wdrRunning){
       // A reopened TV should lead with the picture even if the command has been on for a while.
       if(commandSince!==value.since){commandSince=value.since;localSince=now;}
