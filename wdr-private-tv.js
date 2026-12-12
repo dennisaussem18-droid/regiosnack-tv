@@ -4,7 +4,7 @@
   const demo={source:new URL("stream-test/test.mp4",doc.baseURI).href,title:"● TESTSIGNAL · REGIOSNACK",loop:true};
   // The official WDR 2 event feed, not the linear WDR television channel.
   const WDR_URL="https://wdrevent.akamaized.net/hls/live/2016699/wdr_msl4_wdrevent4/master.m3u8";
-  const WDR_START=Date.parse("2026-12-12T00:00:00+01:00"), WDR_END=Date.parse("2026-12-16T22:00:00+01:00");
+  const WDR_START=Date.parse("2026-12-12T00:00:00+01:00"), WDR_END=Date.parse("2026-12-17T00:00:00+01:00");
   const HLS_URL="https://cdn.jsdelivr.net/npm/hls.js@1.7.4/dist/hls.min.js";
   const HLS_SRI="sha384-p9vgU/7IYJWd3I4STrtqxqR/2cAQlhIX7D/HrTnIMEjjcUox165b7se7sxmm3zDg";
   let sdk=null;
@@ -74,6 +74,12 @@
   if(!own)return;
   const privateSource={source:WDR_URL,title:"WDR 2 WEIHNACHTSWUNDER · LIVE",loop:false,holdPicture:true,pinPicture:true,continuous:true,mutedAutoplay:true,adapter:playback};
   let wdrRunning=false, commandSince=null, localSince=null;
+  own.wdrRightPhase=(now,regularSeconds)=>{
+    if(!wdrRunning||localSince===null||now>=WDR_END)return null;
+    const trainSeconds=600;
+    const phase=Math.floor(Math.max(0,now-localSince)/1000)%(trainSeconds+regularSeconds);
+    return {trains:phase<trainSeconds,normalPhase:Math.max(0,phase-trainSeconds)};
+  };
   own.wdrAudioPriority=()=>wdrRunning&&["picture","audio"].includes(own.state());
   const update=own.update;
   own.update=(now,...args)=>{

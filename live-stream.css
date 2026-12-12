@@ -16,37 +16,21 @@
 
 .menu.rs-live-left #rs-live-unlock{position:absolute;z-index:25;left:1.2rem;bottom:1.2rem;color:#fff;background:#9c1f32;border:1px solid #fff;border-radius:.5rem;padding:.65rem .9rem;font:700 1rem Arial}
 
-/* Keep the original rotation and the WDR player side by side, in the left deck only. */
+/* WDR stays in the full left slot. Trains and the original boards share the right. */
 #rs-wdr-ad{display:none}
-.menu.rs-live-left.rs-wdr-split #rs-live-panel{inset:1.2% auto 1.2% 1.2%;width:36.4%;height:97.6%;border-radius:clamp(7px,1vw,18px);background:#07131b;border:1px solid #28505e;box-sizing:border-box}
-.menu.rs-wdr-split #rs-live-panel video{width:100%;height:100%;object-fit:contain;object-position:center}
-.menu.rs-wdr-split #rs-live-panel .rs-live-badge{top:2%;left:3%;max-width:94%;box-sizing:border-box;font-size:clamp(9px,.86vw,17px)}
-.menu.rs-live-left.rs-wdr-split #rs-live-unlock{bottom:4%;left:3%}
-.menu.rs-live-left.rs-wdr-split>:not(#rs-live-panel):not(#rs-live-unlock):not(#rs-wdr-ad){margin-left:auto;width:61%;max-width:61%;box-sizing:border-box;min-width:0}
-.menu.rs-live-left.rs-wdr-split .menu-title{font-size:clamp(15px,1.87vw,36px);padding-top:.3vh}
-.menu.rs-live-left.rs-wdr-split .menu-title small{font-size:clamp(8px,.80vw,16px);margin-bottom:.4vh}
-.menu.rs-live-left.rs-wdr-split .menu-grid{column-gap:.45vw;row-gap:.52vh;grid-template-rows:repeat(3,minmax(0,1fr))}
-.menu.rs-live-left.rs-wdr-split .group{padding:.35vh .35vw}
-.menu.rs-live-left.rs-wdr-split .group h2{font-size:clamp(10px,min(1.02vw,1.75vh),19px)}
-.menu.rs-live-left.rs-wdr-split .item{font-size:clamp(9px,min(.89vw,1.43vh),17px);gap:.2vw}
-.menu.rs-live-left.rs-wdr-split .item span{min-width:0;overflow-wrap:anywhere}
-.menu.rs-live-left.rs-wdr-split .item b{flex:none;white-space:nowrap}
-.menu.rs-live-left.rs-wdr-split .small{font-size:clamp(8px,min(.73vw,1.22vh),14px)}
-.menu.rs-live-left.rs-wdr-split .weather-view,.menu.rs-live-left.rs-wdr-split .hours-view,.menu.rs-live-left.rs-wdr-split .wunder-view,.menu.rs-live-left.rs-wdr-split .coffee-view,.menu.rs-live-left.rs-wdr-split .crepes-view{padding-inline:.65vw}
-.menu.rs-live-left.rs-wdr-split .weather-main{gap:.65vw}
-.menu.rs-live-left.rs-wdr-split .weather-symbol,.menu.rs-live-left.rs-wdr-split .weather-temp{font-size:clamp(24px,4vw,86px)}
-.menu.rs-live-left.rs-wdr-split .weather-description{font-size:clamp(11px,1.3vw,27px)}
-.menu.rs-live-left.rs-wdr-split .weather-details{gap:.4vw}
-.menu.rs-live-left.rs-wdr-split .weather-detail{padding-inline:.15vw;font-size:clamp(9px,.9vw,18px)}
-.menu.rs-live-left.rs-wdr-split .weather-detail strong{font-size:clamp(11px,1.2vw,24px)}
-.menu.rs-live-left.rs-wdr-split .wunder-details{gap:.5vw;padding-inline:0}
-.menu.rs-live-left.rs-wdr-split .wunder-message{font-size:clamp(10px,1.25vw,25px)}
-.menu.rs-live-left.rs-wdr-split .wunder-count{gap:.2vw;padding-inline:.15vw}
-.menu.rs-live-left.rs-wdr-split .wunder-info .wunder-unit small{font-size:clamp(6px,.65vw,13px)}
-.menu.rs-live-left.rs-wdr-split .wunder-donate-title{font-size:clamp(9px,1.05vw,21px)}
-.menu.rs-live-left.rs-wdr-split .wunder-donate-hint{font-size:clamp(8px,.8vw,16px)}
-.menu.rs-live-left.rs-wdr-split .crepes-options{gap:.4vw;font-size:clamp(10px,1.05vw,21px)}
-.menu.rs-live-left.rs-wdr-split .crepes-options div{min-width:0;padding-inline:.35vw;overflow-wrap:anywhere}
-.menu.rs-live-left.rs-wdr-split #rs-wdr-ad.rs-wdr-manual-image{position:absolute;inset:1.2% 1.2% 1.2% 40%;display:flex!important;align-items:center;justify-content:center;z-index:21;border-radius:clamp(7px,1vw,18px);border:1px solid #28505e;box-sizing:border-box;background:#0c212d;overflow:hidden}
+.content.rs-wdr-wide{position:relative}
+.content.rs-wdr-wide>.menu{grid-area:1/1/2/-1}
+.content.rs-wdr-wide>.trains{grid-area:1/2/2/3;z-index:23}
+.content.rs-wdr-wide:not(.rs-wdr-trains)>.trains{visibility:hidden;pointer-events:none}
+.content.rs-wdr-wide.rs-wdr-trains>.menu>:not(#rs-live-panel):not(#rs-live-unlock){visibility:hidden}
+.content.rs-wdr-wide>.menu #rs-live-panel{inset:1.2% auto 1.2% .65%;width:52.55%;height:97.6%;border-radius:clamp(7px,1vw,18px);background:#07131b;border:1px solid #28505e;box-sizing:border-box}
+.content.rs-wdr-wide>.menu #rs-live-panel video{width:100%;height:100%;object-fit:contain;object-position:center}
+.content.rs-wdr-wide>.menu #rs-live-panel .rs-live-badge{top:2%;left:3%;max-width:94%;box-sizing:border-box;font-size:clamp(10px,1.05vw,20px)}
+.content.rs-wdr-wide>.menu #rs-live-unlock{bottom:4%;left:2%}
+.content.rs-wdr-wide>.menu>:not(#rs-live-panel):not(#rs-live-unlock):not(#rs-wdr-ad){margin-left:auto;width:45.1%;max-width:45.1%;box-sizing:border-box;min-width:0}
+.content.rs-wdr-wide>.menu .menu-grid{column-gap:.57vw}
+.content.rs-wdr-wide>.menu .item span{min-width:0;overflow-wrap:anywhere}
+.content.rs-wdr-wide>.menu .item b{flex:none;white-space:nowrap}
+.content.rs-wdr-wide:not(.rs-wdr-trains)>.menu #rs-wdr-ad.rs-wdr-manual-image{position:absolute;inset:1.2% .65% 1.2% 54.7%;display:flex!important;align-items:center;justify-content:center;z-index:21;border-radius:clamp(7px,1vw,18px);border:1px solid #28505e;box-sizing:border-box;background:#0c212d;overflow:hidden}
 #rs-wdr-ad-image{width:100%;height:100%;object-fit:contain}
 #rs-wdr-ad-image[hidden]{display:none}
