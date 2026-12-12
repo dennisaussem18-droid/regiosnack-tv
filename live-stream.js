@@ -31,7 +31,7 @@
     if(!panel||!video||!button||!badge||!radio)return null;
     badge.textContent=cfg.title;
     let active=false,showImage=false,playing=false,needsGesture=false,resumeRadio=false,attempt=null,session=0,lastRetry=-Infinity;
-    let loadAdapter=null, holdPicture=false, loopOverride=null, disposal=null, loadId=0, mediaReady=true, mediaError=false, lastLoad=-Infinity;
+    let loadAdapter=null, holdPicture=false, loopOverride=null, disposal=null, loadId=0, mediaReady=true, mediaError=false, lastLoad=-Infinity, allowMutedAutoplay=false, silentFallback=false;
     function cleanup(){loadId++;if(disposal){disposal();disposal=null;}}
     function openMedia(now){
       cleanup();mediaReady=false;mediaError=false;lastLoad=now;
@@ -55,9 +55,11 @@
       panel.parentElement?.classList.toggle("rs-live-reserved",reserved);
       button.hidden=!active||!needsGesture;
     }
+    function syncMute(){video.muted=silentFallback||locks.size>0;}
     function stop(){
       if(!active)return;
       active=false;playing=false;needsGesture=false;session++;attempt=null;lastRetry=-Infinity;cleanup();mediaError=false;
+      silentFallback=false;syncMute();
       video.pause();video.removeAttribute("src");video.load();
       const resume=resumeRadio;resumeRadio=false;
       if(resume)radio.play().catch(()=>{});
@@ -67,25 +69,32 @@
       if(active)return;
       active=true;playing=false;needsGesture=false;badge.textContent=cfg.title;openMedia(now);
     }
+    function pauseRadio(){
+      if(!silentFallback&&!radio.paused){resumeRadio=true;radio.pause();}
+    }
     function play(gesture){
       if(!active||!mediaReady||attempt||(!gesture&&needsGesture))return;
       const token=session;
       lastRetry=Date.now();
-      let pending;
-      try{pending=video.play();}catch(e){if(e.name==="NotAllowedError")needsGesture=true;draw();return;}
-      attempt=Promise.resolve(pending).then(()=>{
+      if(gesture){silentFallback=false;syncMute();}
+      const startPlayback=()=>{
+        try{return Promise.resolve(video.play());}catch(e){return Promise.reject(e);}
+      };
+      attempt=startPlayback().catch(error=>{
+        if(token!==session||!active||gesture||!allowMutedAutoplay||error?.name!=="NotAllowedError")throw error;
+        silentFallback=true;syncMute();
+        return startPlayback();
+      }).then(()=>{
         if(token!==session||!active)return;
-        playing=true;needsGesture=false;
-        if(!radio.paused){resumeRadio=true;radio.pause();}
-        draw();
+        playing=true;needsGesture=silentFallback;pauseRadio();draw();
       },error=>{
         if(token!==session||!active)return;
         playing=false;needsGesture=error?.name==="NotAllowedError";draw();
       }).finally(()=>{if(token===session)attempt=null;});
     }
     button.addEventListener("click",()=>play(true));
-    radio.addEventListener("play",()=>{if(active&&playing){resumeRadio=true;radio.pause();}});
-    video.addEventListener("playing",()=>{if(active){playing=true;needsGesture=false;draw();}});
+    radio.addEventListener("play",()=>{if(active&&playing)pauseRadio();});
+    video.addEventListener("playing",()=>{if(active){playing=true;needsGesture=silentFallback;draw();}});
     for(const ev of ["waiting","stalled","error","pause","ended"]){
       video.addEventListener(ev,()=>{playing=false;draw();});
     }
@@ -107,7 +116,7 @@
         const keepPicture=settings.holdPicture===true;
         if(cfg.enabled&&holdPicture===keepPicture&&cfg.start===since&&cfg.end===until&&cfg.source===wanted.source&&loadAdapter===adapter&&loopOverride===loop)return;
         stop();
-        cfg=wanted;loadAdapter=adapter;holdPicture=keepPicture;loopOverride=loop;
+        cfg=wanted;loadAdapter=adapter;holdPicture=keepPicture;loopOverride=loop;allowMutedAutoplay=settings.mutedAutoplay===true;
       },
       state(){
         if(!active)return "off";
@@ -134,7 +143,7 @@
       tryPlayFromUser(){play(true);},
       duck(key,on){
         if(on)locks.add(key);else locks.delete(key);
-        video.muted=locks.size>0;
+        syncMute();
       },
       setVolume(value){video.volume=Math.max(0,Math.min(1,Number(value)||0));},
       cancelRadioResume(){resumeRadio=false;}

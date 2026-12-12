@@ -4,7 +4,7 @@
   const demo={source:new URL("stream-test/test.mp4",doc.baseURI).href,title:"● TESTSIGNAL · REGIOSNACK",loop:true};
   // The official WDR 2 event feed, not the linear WDR television channel.
   const WDR_URL="https://wdrevent.akamaized.net/hls/live/2016699/wdr_msl4_wdrevent4/master.m3u8";
-  const WDR_START=Date.parse("2026-12-12T10:00:00+01:00"), WDR_END=Date.parse("2026-12-16T22:00:00+01:00");
+  const WDR_START=Date.parse("2026-12-12T00:00:00+01:00"), WDR_END=Date.parse("2026-12-16T22:00:00+01:00");
   const onsite=new URLSearchParams(win.location.search).get("vorort")==="1";
   const HLS_URL="https://cdn.jsdelivr.net/npm/hls.js@1.7.4/dist/hls.min.js";
   const HLS_SRI="sha384-p9vgU/7IYJWd3I4STrtqxqR/2cAQlhIX7D/HrTnIMEjjcUox165b7se7sxmm3zDg";
@@ -73,8 +73,8 @@
   }
   const own=win.rsLiveStreamController?.attach(win,{remote:true,...demo});
   if(!own)return;
-  const privateSource={source:WDR_URL,title:"WDR 2 WEIHNACHTSWUNDER · LIVE",loop:false,holdPicture:true,continuous:true,adapter:playback};
-  let wdrRunning=false;
+  const privateSource={source:WDR_URL,title:"WDR 2 WEIHNACHTSWUNDER · LIVE",loop:false,holdPicture:true,continuous:true,mutedAutoplay:true,adapter:playback};
+  let wdrRunning=false, commandSince=null, localSince=null;
   const update=own.update;
   own.update=(now,...args)=>{
     if(wdrRunning&&now>=WDR_END){wdrRunning=false;own.setRemote(null,now);}
@@ -87,8 +87,14 @@
     const isWdr=requested&&value.kind==="wdr-private";
     wdrRunning=onsite&&isWdr&&value.privateConfirmed===true&&value.since>=WDR_START&&now>=WDR_START&&now<WDR_END;
     win.rsWdrPrivateLocked=!!(onsite&&isWdr&&!wdrRunning&&now>=WDR_START&&now<WDR_END);
-    if(wdrRunning)own.setRemote(value,now,privateSource);
-    else if(requested&&(value.kind==="demo"||value.kind===undefined))own.setRemote(value,now,demo);
-    else own.setRemote(null,now);
+    if(wdrRunning){
+      // A reopened TV should lead with the picture even if the command has been on for a while.
+      if(commandSince!==value.since){commandSince=value.since;localSince=now;}
+      own.setRemote({...value,since:localSince},now,privateSource);
+    }else{
+      commandSince=localSince=null;
+      if(requested&&(value.kind==="demo"||value.kind===undefined))own.setRemote(value,now,demo);
+      else own.setRemote(null,now);
+    }
   };
 })(window);
