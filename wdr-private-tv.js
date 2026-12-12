@@ -74,6 +74,7 @@
   if(!own)return;
   const privateSource={source:WDR_URL,title:"WDR 2 WEIHNACHTSWUNDER · LIVE",loop:false,holdPicture:true,continuous:true,mutedAutoplay:true,adapter:playback};
   let wdrRunning=false, commandSince=null, localSince=null;
+  own.wdrAudioPriority=()=>wdrRunning&&["picture","audio"].includes(own.state());
   const update=own.update;
   own.update=(now,...args)=>{
     if(wdrRunning&&now>=WDR_END){wdrRunning=false;own.setRemote(null,now);}
