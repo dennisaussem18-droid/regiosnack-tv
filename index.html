@@ -36,10 +36,10 @@ header{display:flex;align-items:center;justify-content:space-between;padding:0 1
 @keyframes wunderSnow{50%{transform:translateY(10px);opacity:.5}}@media(prefers-reduced-motion:reduce){.wunder-view:before{animation:none}}
 </style><link rel="stylesheet" href="live-stream.css?v=9"><style id="rs-wdr-donation-style">
 #rs-wdr-donation{display:none}
-.menu.rs-wdr-split #rs-live-panel.rs-live-visible{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:clamp(5px,1.3vh,16px);padding:clamp(8px,1.65vh,20px) clamp(10px,1.55vw,28px)}
-.menu.rs-wdr-split #rs-live-panel.rs-live-visible video{grid-row:2;min-height:0;min-width:0;aspect-ratio:auto}
-.content .menu.rs-wdr-split #rs-live-panel.rs-live-visible .rs-live-badge{grid-row:1;position:static;justify-self:start;max-width:100%;margin-right:clamp(90px,9vw,162px);font-size:clamp(11px,1.22vw,24px)}
-.menu.rs-wdr-split #rs-live-panel.rs-live-visible #rs-wdr-donation{grid-row:3;display:grid;grid-template-columns:1fr;gap:clamp(2px,.55vh,8px);padding:clamp(7px,1.35vh,17px) clamp(9px,1.5vw,25px);border:1px solid var(--rs-tv-border);border-left:clamp(4px,.45vw,8px) solid var(--rs-tv-cyan);border-radius:clamp(6px,.8vw,15px);background:var(--rs-tv-card);color:var(--rs-tv-white);line-height:1.04}
+.menu.rs-wdr-split #rs-live-panel.rs-live-visible{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:clamp(4px,.75vh,10px);padding:clamp(6px,1vh,12px) 0;--rs-wdr-inset:clamp(10px,1.55vw,28px)}
+.menu.rs-wdr-split #rs-live-panel.rs-live-visible video{grid-row:2;width:100%;height:100%;display:block;min-height:0;min-width:0;aspect-ratio:auto;object-fit:contain;object-position:center;background:transparent}
+.content .menu.rs-wdr-split #rs-live-panel.rs-live-visible .rs-live-badge{grid-row:1;position:static;justify-self:start;max-width:calc(100% - var(--rs-wdr-inset) - clamp(90px,9vw,162px));margin-left:var(--rs-wdr-inset);margin-right:clamp(90px,9vw,162px);font-size:clamp(11px,1.22vw,24px)}
+.menu.rs-wdr-split #rs-live-panel.rs-live-visible #rs-wdr-donation{grid-row:3;display:grid;margin-inline:var(--rs-wdr-inset);grid-template-columns:1fr;gap:clamp(2px,.55vh,8px);padding:clamp(7px,1.35vh,17px) clamp(9px,1.5vw,25px);border:1px solid var(--rs-tv-border);border-left:clamp(4px,.45vw,8px) solid var(--rs-tv-cyan);border-radius:clamp(6px,.8vw,15px);background:var(--rs-tv-card);color:var(--rs-tv-white);line-height:1.04}
 #rs-wdr-donation .rs-wdr-amount{font-size:clamp(19px,4.05vw,80px);color:var(--rs-tv-cyan);font-weight:900;white-space:nowrap;font-variant-numeric:tabular-nums}
 #rs-wdr-donation .rs-wdr-label{font-size:clamp(9px,1.28vw,24px);font-weight:800;letter-spacing:.045em;text-transform:uppercase}
 #rs-wdr-donation time{font-size:clamp(9px,1.1vw,22px)}
