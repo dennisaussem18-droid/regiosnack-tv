@@ -46,7 +46,8 @@
         });
       }catch{mediaError=true;}
     }
-    const locks=new Set();
+    const locks=new Map();
+    let baseVolume=video.volume;
     const pictureReserved=()=>active&&showImage&&holdPicture&&(!pinnedPicture||!mediaError);
     const pictureReady=()=>active&&showImage&&playing&&!video.paused;
     function draw(){
@@ -56,7 +57,11 @@
       panel.parentElement?.classList.toggle("rs-wdr-split",reserved&&pinnedPicture);
       button.hidden=!active||!needsGesture;
     }
-    function syncMute(){video.muted=silentFallback||locks.size>0;}
+    function syncMute(){
+      const level=Math.min(1,...locks.values());
+      video.muted=silentFallback||level===0;
+      video.volume=baseVolume*(level||1);
+    }
     function stop(){
       if(!active)return;
       active=false;playing=false;needsGesture=false;session++;attempt=null;lastRetry=-Infinity;cleanup();mediaError=false;
@@ -142,11 +147,11 @@
       imageVisible:pictureReady,
       pictureReserved,
       tryPlayFromUser(){play(true);},
-      duck(key,on){
-        if(on)locks.add(key);else locks.delete(key);
+      duck(key,on,multiplier=0){
+        if(on)locks.set(key,Math.max(0,Math.min(1,Number(multiplier)||0)));else locks.delete(key);
         syncMute();
       },
-      setVolume(value){video.volume=Math.max(0,Math.min(1,Number(value)||0));},
+      setVolume(value){baseVolume=Math.max(0,Math.min(1,Number(value)||0));syncMute();},
       cancelRadioResume(){resumeRadio=false;}
     };
   }
