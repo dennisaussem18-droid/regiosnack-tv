@@ -508,7 +508,7 @@ let savedTrainVolume=null;try{savedTrainVolume=localStorage.getItem(trainVolumeK
 setTrainVolume(savedTrainVolume!==null&&savedTrainVolume.trim()!==''&&Number.isFinite(Number(savedTrainVolume))?Number(savedTrainVolume):75);
 trainVolume.addEventListener('input',()=>setTrainVolume(Number(trainVolume.value),true));
 function trainSample(sample){
-  const boosted=sample*3.2, peak=Math.abs(boosted);
+  const boosted=sample*2.2, peak=Math.abs(boosted);
   return peak<=0.68?boosted:Math.sign(boosted)*(0.68+0.30*(1-Math.exp(-(peak-0.68)/0.30)));
 }
 async function clip(f){if(!clipCache.has(f))clipCache.set(f,fetch('bahn-audio/'+f).then(r=>{if(!r.ok)throw Error('Audio download');return r.arrayBuffer()}).then(b=>ctx.decodeAudioData(b)).catch(e=>{clipCache.delete(f);throw e}));return clipCache.get(f)}
