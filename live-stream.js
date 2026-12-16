@@ -144,6 +144,11 @@
         // Keep the normal rotation running when audio is blocked or the stream is loading.
         return pinnedPicture?Math.floor(now/1000)%ordinarySeconds:position.image?null:position.regularPhase;
       },
+      wdrRightPhase(now,ordinarySeconds){
+        if(!pinnedPicture||!pictureReserved()||!Number.isFinite(ordinarySeconds)||ordinarySeconds<=0)return null;
+        const phase=Math.floor(Math.max(0,now-cfg.start)/1000)%(pictureSeconds+ordinarySeconds);
+        return {trains:phase<pictureSeconds,normalPhase:Math.max(0,phase-pictureSeconds)};
+      },
       imageVisible:pictureReady,
       pictureReserved,
       tryPlayFromUser(){play(true);},
