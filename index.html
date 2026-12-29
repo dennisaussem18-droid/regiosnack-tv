@@ -107,4 +107,80 @@ caption.textContent=newYear?"FROHES NEUES JAHR":"BIS NEUJAHR 2027";val.textConte
 refreshNY();setInterval(refreshNY,250);document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshNY()});
 })();
 </script>
+
+<style id="krimi20261229-styles">
+#krimi-visit{display:none;position:absolute;inset:0;pointer-events:none;z-index:3;visibility:hidden;opacity:0}
+html.silvester.krimi-alternate #nye-mascot{animation:nyeAlternating 56s ease-in-out infinite}
+html.silvester.krimi-alternate #nye-year{animation:nyeYearAlternating 56s steps(1,end) infinite}
+html.silvester.krimi-alternate #krimi-visit{display:block;visibility:visible;animation:krimiVisit 56s ease-in-out infinite;will-change:transform,opacity}
+#krimi-bean{position:absolute;left:50%;top:0;width:min(34vw,52vh);height:auto;transform:translateX(-50%);filter:drop-shadow(0 10px 12px #000b);animation:krimiBob 1.65s ease-in-out infinite alternate}
+@keyframes nyeAlternating{0%{transform:translateX(110%);opacity:0}2.25%{opacity:1}16.5%,36.75%{transform:translateX(-50%);opacity:1}52.5%{transform:translateX(110%);opacity:1}54.75%,100%{transform:translateX(110%);opacity:0}}
+@keyframes nyeYearAlternating{0%,53%{opacity:.76}54%,95%{opacity:0}96%,100%{opacity:.76}}
+@keyframes krimiVisit{0%,54.75%{transform:translateX(110%);opacity:0}58%{opacity:1}62%,85%{transform:translateX(0);opacity:1}93%{transform:translateX(110%);opacity:1}95%,100%{transform:translateX(110%);opacity:0}}
+@keyframes krimiBob{from{transform:translate(-50%,0)}to{transform:translate(-50%,-6px)}}
+@media(max-aspect-ratio:1/1){#krimi-bean{width:40vw}html.silvester.krimi-alternate #krimi-visit{opacity:1}}
+@media(prefers-reduced-motion:reduce){
+html.silvester.krimi-alternate #nye-mascot{animation:nyeStaticAlt 56s steps(1,end) infinite;transform:translateX(-50%)}
+html.silvester.krimi-alternate #krimi-visit{animation:krimiStaticAlt 56s steps(1,end) infinite;transform:none}
+#krimi-bean{animation:none}
+@keyframes nyeStaticAlt{0%{opacity:1}54.75%,100%{opacity:0}}
+@keyframes krimiStaticAlt{0%{opacity:0}54.75%{opacity:1}100%{opacity:0}}
+}
+</style>
+<div id="krimi-visit" role="img" aria-label="RegioBean im Detektivmantel mit Schild HEUTE 23 UHR – KRIMI-NACHT">
+<svg id="krimi-bean" viewBox="0 0 560 560" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs>
+ <clipPath id="krimi-head-clip"><path d="M126 136 Q140 100 191 96 Q277 73 370 111 Q403 140 404 193 L399 231 Q377 274 329 280 L198 280 Q131 256 128 203Z"/></clipPath>
+ <linearGradient id="krimi-coat" x1="0" x2="1" y1="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#dfbc84"/><stop offset=".35" stop-color="#ae8351"/><stop offset="1" stop-color="#65452c"/></linearGradient>
+ <linearGradient id="krimi-lapel"><stop stop-color="#e7c89b"/><stop offset=".65" stop-color="#bb8e58"/><stop offset="1" stop-color="#82532e"/></linearGradient>
+ <linearGradient id="krimi-hat" x1="0" x2="0.9" y1="0" y2="1"><stop stop-color="#d0af79"/><stop offset=".45" stop-color="#957044"/><stop offset="1" stop-color="#4f3826"/></linearGradient>
+ <linearGradient id="krimi-shoe" x1="0" x2=".8" y1="0" y2="1"><stop stop-color="#5a4535"/><stop offset=".55" stop-color="#1b1512"/><stop offset="1" stop-color="#06080a"/></linearGradient>
+ <radialGradient id="krimi-paw"><stop stop-color="#c08550"/><stop offset=".7" stop-color="#8f522b"/><stop offset="1" stop-color="#623719"/></radialGradient>
+ <linearGradient id="krimi-sign"><stop stop-color="#152a32"/><stop offset="1" stop-color="#071117"/></linearGradient>
+ <linearGradient id="krimi-glass" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#bcf3ff" stop-opacity=".85"/><stop offset=".75" stop-color="#5592a5" stop-opacity=".15"/></linearGradient>
+</defs>
+<!-- The head is a clipped copy of the exact existing RegioBean mascot art. -->
+<ellipse cx="280" cy="541" rx="145" ry="15" fill="#05090e" opacity=".8"/>
+<path d="M188 453L276 453 268 518 192 518Z M284 453L372 453 368 518 292 518Z" fill="#4a3c35" stroke="#1b1716" stroke-width="5"/>
+<path d="M185 496Q225 484 270 499L270 537Q257 555 181 548Q156 535 169 516Z M290 500Q338 484 375 496L394 516Q409 538 381 548L304 549Q287 544 290 500Z" fill="url(#krimi-shoe)" stroke="#21180f" stroke-width="5"/>
+<path d="M173 535Q211 542 269 536 M292 536Q357 543 389 535" stroke="#aa8050" stroke-width="4" fill="none" stroke-linecap="round"/>
+<path d="M187 263Q148 284 125 335L116 401 158 413 177 371 169 492Q219 516 279 483Q340 515 391 492L382 370 404 413 445 397 432 333Q411 288 374 265Z" fill="url(#krimi-coat)" stroke="#664729" stroke-width="5" stroke-linejoin="round"/>
+<path d="M219 274L280 299 341 274 318 348 280 407 242 348Z" fill="#eee2c9" stroke="#5d4934" stroke-width="3"/>
+<path d="M263 295L297 295 288 314 302 363 280 390 260 363 272 314Z" fill="#24434a" stroke="#162b30" stroke-width="2"/>
+<path d="M194 270L250 269 277 355 227 332 237 315 195 303Z M366 270L310 269 283 355 333 332 323 315 365 303Z" fill="url(#krimi-lapel)" stroke="#78512d" stroke-width="3" stroke-linejoin="round"/>
+<path d="M177 427L278 443 382 427 381 443 279 460 176 443Z" fill="#6d492d" stroke="#503722" stroke-width="3"/><rect x="260" y="431" width="38" height="28" rx="3" fill="#c6a267" stroke="#684b2d" stroke-width="3"/><rect x="269" y="438" width="20" height="13" rx="2" fill="#69482c"/>
+<path d="M211 447L201 481M349 447L360 481M281 458V483" stroke="#815934" stroke-width="3" fill="none"/>
+<g fill="#4b3529" stroke="#d4ae73" stroke-width="1.5"><circle cx="258" cy="365" r="6"/><circle cx="302" cy="365" r="6"/><circle cx="256" cy="394" r="6"/><circle cx="304" cy="394" r="6"/></g>
+<image id="krimi-face-art" width="560" height="560" clip-path="url(#krimi-head-clip)" href=""/>
+<!-- Original fedora silhouette, shading, band and a clean brim cover the old top hat. -->
+<path d="M162 126Q124 130 111 145Q107 165 166 171L397 166Q449 163 454 145Q450 128 402 126Z" fill="url(#krimi-hat)" stroke="#543922" stroke-width="4"/>
+<path d="M181 135L190 84Q194 50 226 39Q264 58 280 58Q304 58 340 38Q370 47 376 81L390 134Q285 157 181 135Z" fill="url(#krimi-hat)" stroke="#604329" stroke-width="4"/>
+<path d="M186 112Q284 137 384 112L390 134Q283 155 181 135Z" fill="#342b27"/>
+<path d="M198 83Q225 51 252 63Q283 74 308 62" fill="none" stroke="#e5c597" stroke-opacity=".5" stroke-width="4" stroke-linecap="round"/>
+<path d="M117 145Q173 150 280 154Q385 153 448 144" fill="none" stroke="#d9b786" stroke-width="3" opacity=".8"/>
+<!-- Sign occupies the same held-sign area, enlarged and high contrast. -->
+<rect x="62" y="349" width="436" height="120" rx="16" fill="url(#krimi-sign)" stroke="#e4ba70" stroke-width="5"/>
+<rect x="71" y="358" width="418" height="102" rx="10" fill="none" stroke="#ffffff" stroke-opacity=".19"/>
+<text id="krimi-caption" x="280" y="395" text-anchor="middle" fill="#ffd888" font-family="Arial,sans-serif" font-weight="800" font-size="27" letter-spacing="2">HEUTE 23 UHR</text>
+<text x="280" y="441" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif" font-weight="900" font-size="42" letter-spacing="1">KRIMI-NACHT</text>
+<ellipse cx="79" cy="399" rx="26" ry="33" fill="url(#krimi-paw)" stroke="#6b3d20" stroke-width="3" transform="rotate(12 79 399)"/>
+<ellipse cx="480" cy="399" rx="26" ry="33" fill="url(#krimi-paw)" stroke="#6b3d20" stroke-width="3" transform="rotate(-12 480 399)"/>
+<!-- Magnifier held beside the board without obscuring type. -->
+<path d="M454 343L493 376" fill="none" stroke="#1b1b1e" stroke-width="15" stroke-linecap="round"/><path d="M454 343L493 376" fill="none" stroke="#b69463" stroke-width="5" stroke-linecap="round"/>
+<circle cx="432" cy="321" r="37" fill="url(#krimi-glass)" stroke="#20252c" stroke-width="9"/><circle cx="432" cy="321" r="37" fill="none" stroke="#d8b274" stroke-width="3"/><path d="M410 310Q416 297 430 294" stroke="#edfaff" stroke-width="5" stroke-linecap="round" fill="none" opacity=".85"/>
+</svg></div>
+<script id="krimi20261229-script">
+(()=>{"use strict";
+const START=Date.parse("2026-12-29T00:00:00+01:00"),LIVE=Date.parse("2026-12-29T23:00:00+01:00"),END=Date.parse("2026-12-30T01:00:00+01:00");
+const root=document.documentElement,stage=document.getElementById("nye-stage"),source=document.getElementById("nye-asset"),visit=document.getElementById("krimi-visit"),face=document.getElementById("krimi-face-art"),caption=document.getElementById("krimi-caption");
+if(!stage||!source||!visit||!face||!caption)return;
+stage.appendChild(visit);
+function refreshKrimi(){const now=Date.now(),active=now>=START&&now<END;
+if(active&&source.getAttribute("src")&&!face.getAttribute("href"))face.setAttribute("href",source.getAttribute("src"));
+const ready=active&&Boolean(face.getAttribute("href"));root.classList.toggle("krimi-alternate",ready);
+if(ready){const label=now>=LIVE?"JETZT LIVE":"HEUTE 23 UHR";if(caption.textContent!==label){caption.textContent=label;visit.setAttribute("aria-label","RegioBean im Detektivmantel mit Schild "+label+" – KRIMI-NACHT")}}
+}
+refreshKrimi();setInterval(refreshKrimi,250);document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshKrimi()});
+})();
+</script>
 </body></html>
