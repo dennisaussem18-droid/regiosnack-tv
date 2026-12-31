@@ -228,36 +228,55 @@ html.app-radio-tv-preview.krimi-alternate #compact-krimi-text{animation:compactK
 </style>
 <style id="power-radio-flip-clock-style">
 /* Clock in the Radio-TV header. It is an independent Berlin time display. */
-#powerRadioFlipClock{--flip-size:clamp(14px,3.55vw,66px);display:none;align-items:center;justify-content:center;flex:none;margin-inline:auto;max-width:100%;padding:.13em .16em;border:1px solid #d5ab61;border-radius:.20em;gap:.054em;font-size:var(--flip-size);line-height:1;font-family:Arial,Helvetica,sans-serif;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:0;color:#ffdc81;background:linear-gradient(180deg,#302b22 0%,#101214 13%,#05080b 48%,#151718 100%);box-shadow:0 0 .30em #e4ad5236,inset 0 1px 2px #fff3bd9e,inset 0 -2px 3px #000b;white-space:nowrap;pointer-events:none;isolation:isolate}
-#powerRadioFlipClock.pr-clock-ready{display:inline-flex}
-#powerRadioFlipClock .pr-flip-digit{position:relative;display:block;width:.76em;height:1.13em;flex:none;perspective:4em;border-radius:.095em;background:#0d1014;box-shadow:0 2px 3px #000b}
-#powerRadioFlipClock .pr-flip-half{position:absolute;left:0;right:0;height:50%;overflow:hidden;backface-visibility:hidden;border:1px solid #545b5e;box-shadow:inset 0 1px 1px #ffffff18;text-shadow:0 1px 2px #1a1004,0 0 .16em #dba64430}
-#powerRadioFlipClock .pr-flip-top{top:0;border-bottom:0;border-radius:.085em .085em 0 0;background:linear-gradient(180deg,#343a40,#181b1f 92%,#131519)}
-#powerRadioFlipClock .pr-flip-bottom{bottom:0;border-top:0;border-radius:0 0 .085em .085em;background:linear-gradient(180deg,#101318,#212529 60%,#111418)}
-#powerRadioFlipClock .pr-flip-half span{position:absolute;left:0;width:100%;height:200%;display:grid;place-items:center;line-height:1;letter-spacing:-.04em}
-#powerRadioFlipClock .pr-flip-top span{top:0}
-#powerRadioFlipClock .pr-flip-bottom span{bottom:0}
-#powerRadioFlipClock .pr-flip-digit:after{content:"";position:absolute;z-index:5;left:0;right:0;top:50%;height:2px;transform:translateY(-50%);background:linear-gradient(90deg,#978875 0%,#201d1b 12%,#090a0d 25%,#090a0d 75%,#211e1a 88%,#978875 100%);box-shadow:0 1px 1px #ffffff20;pointer-events:none}
-#powerRadioFlipClock .pr-flip-colon{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:.18em;width:.22em;flex:none}
-#powerRadioFlipClock .pr-flip-colon:before,#powerRadioFlipClock .pr-flip-colon:after{content:"";display:block;width:.095em;height:.095em;border-radius:50%;background:#ffdf89;box-shadow:0 0 .07em #e1ad45}
-#powerRadioFlipClock .pr-flip-fold{display:none;z-index:3;will-change:transform}
-#powerRadioFlipClock .pr-flip-fold.pr-flip-top{transform-origin:50% 100%}
-#powerRadioFlipClock .pr-flip-fold.pr-flip-bottom{transform-origin:50% 0}
-#powerRadioFlipClock .pr-flip-digit.pr-flipping .pr-flip-fold.pr-flip-top{display:block;animation:powerRadioFlipOut .24s cubic-bezier(.44,.07,.86,.54) forwards}
-#powerRadioFlipClock .pr-flip-digit.pr-flipping .pr-flip-fold.pr-flip-bottom{display:block;animation:powerRadioFlipIn .26s .24s cubic-bezier(.12,.67,.40,.96) both}
+:is(#powerRadioFlipClock,#powerRadioWorldClock){--flip-size:clamp(14px,3.55vw,66px);display:none;align-items:center;justify-content:center;flex:none;margin-inline:auto;max-width:100%;padding:.13em .16em;border:1px solid #d5ab61;border-radius:.20em;gap:.054em;font-size:var(--flip-size);line-height:1;font-family:Arial,Helvetica,sans-serif;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:0;color:#ffdc81;background:linear-gradient(180deg,#302b22 0%,#101214 13%,#05080b 48%,#151718 100%);box-shadow:0 0 .30em #e4ad5236,inset 0 1px 2px #fff3bd9e,inset 0 -2px 3px #000b;white-space:nowrap;pointer-events:none;isolation:isolate}
+:is(#powerRadioFlipClock,#powerRadioWorldClock).pr-clock-ready{display:inline-flex}
+:is(#powerRadioFlipClock,#powerRadioWorldClock) .pr-flip-digit{position:relative;display:block;width:.76em;height:1.13em;flex:none;perspective:4em;border-radius:.095em;background:#0d1014;box-shadow:0 2px 3px #000b}
+:is(#powerRadioFlipClock,#powerRadioWorldClock) .pr-flip-half{position:absolute;left:0;right:0;height:50%;overflow:hidden;backface-visibility:hidden;border:1px solid #545b5e;box-shadow:inset 0 1px 1px #ffffff18;text-shadow:0 1px 2px #1a1004,0 0 .16em #dba64430}
+:is(#powerRadioFlipClock,#powerRadioWorldClock) .pr-flip-top{top:0;border-bottom:0;border-radius:.085em .085em 0 0;background:linear-gradient(180deg,#343a40,#181b1f 92%,#131519)}
+:is(#powerRadioFlipClock,#powerRadioWorldClock) .pr-flip-bottom{bottom:0;border-top:0;border-radius:0 0 .085em .085em;background:linear-gradient(180deg,#101318,#212529 60%,#111418)}
+:is(#powerRadioFlipClock,#powerRadioWorldClock) .pr-flip-half span{position:absolute;left:0;width:100%;height:200%;display:grid;place-items:center;line-height:1;letter-spacing:-.04em}
+:is(#powerRadioFlipClock,#powerRadioWorldClock) .pr-flip-top span{top:0}
+:is(#powerRadioFlipClock,#powerRadioWorldClock) .pr-flip-bottom span{bottom:0}
+:is(#powerRadioFlipClock,#powerRadioWorldClock) .pr-flip-digit:after{content:"";position:absolute;z-index:5;left:0;right:0;top:50%;height:2px;transform:translateY(-50%);background:linear-gradient(90deg,#978875 0%,#201d1b 12%,#090a0d 25%,#090a0d 75%,#211e1a 88%,#978875 100%);box-shadow:0 1px 1px #ffffff20;pointer-events:none}
+:is(#powerRadioFlipClock,#powerRadioWorldClock) .pr-flip-colon{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:.18em;width:.22em;flex:none}
+:is(#powerRadioFlipClock,#powerRadioWorldClock) .pr-flip-colon:before,:is(#powerRadioFlipClock,#powerRadioWorldClock) .pr-flip-colon:after{content:"";display:block;width:.095em;height:.095em;border-radius:50%;background:#ffdf89;box-shadow:0 0 .07em #e1ad45}
+:is(#powerRadioFlipClock,#powerRadioWorldClock) .pr-flip-fold{display:none;z-index:3;will-change:transform}
+:is(#powerRadioFlipClock,#powerRadioWorldClock) .pr-flip-fold.pr-flip-top{transform-origin:50% 100%}
+:is(#powerRadioFlipClock,#powerRadioWorldClock) .pr-flip-fold.pr-flip-bottom{transform-origin:50% 0}
+:is(#powerRadioFlipClock,#powerRadioWorldClock) .pr-flip-digit.pr-flipping .pr-flip-fold.pr-flip-top{display:block;animation:powerRadioFlipOut .24s cubic-bezier(.44,.07,.86,.54) forwards}
+:is(#powerRadioFlipClock,#powerRadioWorldClock) .pr-flip-digit.pr-flipping .pr-flip-fold.pr-flip-bottom{display:block;animation:powerRadioFlipIn .26s .24s cubic-bezier(.12,.67,.40,.96) both}
 @keyframes powerRadioFlipOut{from{transform:rotateX(0deg);filter:brightness(1)}to{transform:rotateX(-89.5deg);filter:brightness(.65)}}
 @keyframes powerRadioFlipIn{from{transform:rotateX(89.5deg);filter:brightness(.65)}to{transform:rotateX(0deg);filter:brightness(1)}}
 @media(max-aspect-ratio:1/1),(max-width:620px){
 .head.has-radio-flip-clock{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand badge" "clock clock";column-gap:1.4vw;row-gap:6px;align-items:center}
 .head.has-radio-flip-clock .brand{grid-area:brand}
 .head.has-radio-flip-clock .badge{grid-area:badge}
-#powerRadioFlipClock{grid-area:clock;--flip-size:clamp(17px,5.3vw,30px);justify-self:center}
+:is(#powerRadioFlipClock,#powerRadioWorldClock){grid-area:clock;--flip-size:clamp(17px,5.3vw,30px);justify-self:center}
 }
 @media(max-width:560px) and (max-height:520px){
 html.app-radio-tv-preview .head.has-radio-flip-clock{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand badge" "clock clock";gap:5px 6px}
-html.app-radio-tv-preview #powerRadioFlipClock{--flip-size:clamp(14px,4.6vw,22px);padding:.10em .15em}
+html.app-radio-tv-preview :is(#powerRadioFlipClock,#powerRadioWorldClock){--flip-size:clamp(14px,4.6vw,22px);padding:.10em .15em}
 }
-@media(prefers-reduced-motion:reduce){#powerRadioFlipClock .pr-flip-digit.pr-flipping .pr-flip-fold{display:none;animation:none}}
+@media(prefers-reduced-motion:reduce){:is(#powerRadioFlipClock,#powerRadioWorldClock) .pr-flip-digit.pr-flipping .pr-flip-fold{display:none;animation:none}}
+
+/* The world countdown uses the same physical flip cards, independently of Berlin time. */
+.pr-clock-stack{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;flex:none;min-width:0;max-width:100%;margin-inline:auto}
+.pr-clock-stack #powerRadioFlipClock{margin:0}
+#powerRadioWorldWrap{display:flex;flex-direction:column;align-items:center;gap:2px;max-width:100%;min-width:0}
+#powerRadioWorldWrap[hidden]{display:none!important}
+#powerRadioWorldLabel{color:#ffdc81;font-size:clamp(10px,1vw,18px);font-weight:800;line-height:1.15;text-align:center;max-width:24vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:.015em}
+#powerRadioWorldClock{--flip-size:clamp(12px,2.1vw,36px);margin:0}
+@media(max-aspect-ratio:1/1),(max-width:620px){
+.pr-clock-stack{grid-area:clock;justify-self:center;gap:3px}
+#powerRadioWorldLabel{max-width:88vw;font-size:11px}
+#powerRadioWorldClock{--flip-size:clamp(12px,3.8vw,22px)}
+}
+@media(max-width:560px) and (max-height:520px){
+html.app-radio-tv-preview .pr-clock-stack{gap:2px}
+html.app-radio-tv-preview #powerRadioWorldLabel{font-size:10px;max-width:90vw}
+html.app-radio-tv-preview #powerRadioWorldClock{--flip-size:clamp(11px,3.2vw,17px);padding:.08em .12em}
+html.app-radio-tv-preview.silvester #nye-stage{min-height:100px}
+}
 </style>
 <script id="power-radio-flip-clock-script">
 (()=>{"use strict";
@@ -266,14 +285,38 @@ if(!head||!badge||document.getElementById("powerRadioFlipClock"))return;
 const clock=document.createElement("time");
 clock.id="powerRadioFlipClock";clock.setAttribute("role","timer");clock.setAttribute("aria-live","off");
 const formatter=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Berlin",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"});
-const digits=[];
+const clockStack=document.createElement("div");clockStack.className="pr-clock-stack";
+const worldWrap=document.createElement("div");worldWrap.id="powerRadioWorldWrap";worldWrap.hidden=true;
+const worldLabel=document.createElement("span");worldLabel.id="powerRadioWorldLabel";
+const world=document.createElement("time");world.id="powerRadioWorldClock";world.setAttribute("role","timer");world.setAttribute("aria-live","off");
+worldWrap.append(worldLabel,world);clockStack.append(clock,worldWrap);
+const digits=[],worldDigits=[];
+const worldZones=[["Pacific/Kiritimati","Kiribati (Line-Inseln)"],["Pacific/Chatham","Neuseeland (Chathaminseln)"],["Pacific/Auckland","Neuseeland · Samoa · Tonga"],["Pacific/Fiji","Fidschi · Tuvalu · Marshallinseln"],["Australia/Sydney","Australien (Sydney) · Salomonen"],["Australia/Adelaide","Australien (Adelaide)"],["Australia/Brisbane","Australien (Brisbane) · Papua-Neuguinea"],["Australia/Darwin","Australien (Darwin)"],["Asia/Tokyo","Japan · Südkorea"],["Australia/Eucla","Australien (Eucla)"],["Asia/Kuala_Lumpur","Malaysia · Singapur · China"],["Asia/Bangkok","Thailand · Vietnam · Kambodscha"],["Asia/Yangon","Myanmar"],["Asia/Dhaka","Bangladesch · Bhutan"],["Asia/Kathmandu","Nepal"],["Asia/Kolkata","Indien · Sri Lanka"],["Asia/Karachi","Pakistan · Malediven"],["Asia/Kabul","Afghanistan"],["Asia/Dubai","VAE · Oman · Georgien"],["Asia/Tehran","Iran"],["Asia/Riyadh","Saudi-Arabien · Türkei · Kenia"],["Europe/Athens","Griechenland · Finnland · Ägypten"],["Europe/Berlin","Deutschland · Frankreich · Italien"],["Europe/London","Großbritannien · Portugal · Ghana"],["Atlantic/Azores","Portugal (Azoren) · Kap Verde"],["America/Noronha","Brasilien (Fernando de Noronha)"],["America/Argentina/Buenos_Aires","Argentinien · Uruguay · Brasilien"],["America/St_Johns","Kanada (Neufundland)"],["America/Halifax","Kanada (Atlantik) · Karibik"],["America/New_York","USA (New York) · Kolumbien"],["America/Chicago","USA (Chicago) · Mexiko (Zentrum)"],["America/Denver","USA (Denver)"],["America/Los_Angeles","USA (Los Angeles)"],["America/Anchorage","USA (Alaska)"],["Pacific/Marquesas","Französisch-Polynesien (Marquesas)"],["Pacific/Honolulu","Hawaii · Tahiti"],["Pacific/Pago_Pago","Amerikanisch-Samoa · Niue"]];
+function buildWorldSchedule(zones){
+ const wall=Date.UTC(2027,0,1),schedule=[];
+ for(const [zone,label] of zones){try{
+ const fmt=new Intl.DateTimeFormat("en-CA",{timeZone:zone,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"});
+ let t=wall;for(let i=0;i<5;i++){const p=Object.fromEntries(fmt.formatToParts(new Date(t)).filter(p=>p.type!=="literal").map(p=>[p.type,+p.value]));const shown=Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute,p.second);if(shown===wall)break;t+=wall-shown}
+ schedule.push({label,at:t});
+ }catch(e){}}
+ return schedule.sort((a,b)=>a.at-b.at).filter((x,i,a)=>i===0||x.at!==a[i-1].at);
+}
+function worldValue(schedule,now){
+ const next=schedule.find(x=>x.at>now);
+ if(!next||now<Date.UTC(2026,11,30,23))return null;
+ const n=Math.max(0,Math.ceil((next.at-now)/1000));
+ return {label:next.label,time:[Math.floor(n/3600),Math.floor(n/60)%60,n%60].map(x=>String(x).padStart(2,"0")).join(":"),at:next.at};
+}
+const worldSchedule=buildWorldSchedule(worldZones);
+let lastWorldTime,lastWorldLabel;
 function half(position,fold){const div=document.createElement("span");div.className="pr-flip-half pr-flip-"+position+(fold?" pr-flip-fold":"");const span=document.createElement("span");div.append(span);return [div,span];}
-for(let i=0;i<6;i++){
+function makeDigits(clock,digits){for(let i=0;i<6;i++){
  if(i===2||i===4){const colon=document.createElement("span");colon.className="pr-flip-colon";colon.setAttribute("aria-hidden","true");clock.append(colon);}
  const el=document.createElement("span");el.className="pr-flip-digit";el.setAttribute("aria-hidden","true");
  const [up,top]=half("top",false),[down,bottom]=half("bottom",false),[foldUp,old]=half("top",true),[foldDown,next]=half("bottom",true);
  el.append(up,down,foldUp,foldDown);clock.append(el);digits.push({el,top,bottom,old,next,value:null,end:null});
-}
+}}
+makeDigits(clock,digits);makeDigits(world,worldDigits);
 function setDigit(d,value,animate){
  if(d.value===value)return;
  const previous=d.value;
@@ -298,10 +341,25 @@ function update(force=false){
    clock.dateTime=str;clock.setAttribute("aria-label","Uhrzeit Berlin "+str);
    last=str;
  }
+ const nextWorld=worldValue(worldSchedule,Date.now());
+ if(!nextWorld){worldWrap.hidden=true;lastWorldTime=undefined;lastWorldLabel=undefined;}
+ else{
+   worldWrap.hidden=false;
+   const changed=nextWorld.label!==lastWorldLabel;
+   if(changed){worldLabel.textContent="NÄCHSTES NEUJAHR · "+nextWorld.label;lastWorldLabel=nextWorld.label;}
+   if(nextWorld.time!==lastWorldTime||changed){
+     const n=nextWorld.time.replace(/:/g,"");
+     const animate=lastWorldTime!==undefined&&!changed&&!force&&!document.hidden&&!reduced.matches;
+     for(let i=0;i<worldDigits.length;i++)setDigit(worldDigits[i],n[i],animate);
+     world.dateTime="PT"+nextWorld.time.slice(0,2)+"H"+nextWorld.time.slice(3,5)+"M"+nextWorld.time.slice(6)+"S";
+     world.setAttribute("aria-label","Neujahr in "+nextWorld.label+" in "+nextWorld.time);
+     lastWorldTime=nextWorld.time;
+   }
+ }
  clearTimeout(timer);
  if(!document.hidden)timer=setTimeout(update,1000-Date.now()%1000+18);
 }
-head.insertBefore(clock,badge);head.classList.add("has-radio-flip-clock");update(true);clock.classList.add("pr-clock-ready");
+head.insertBefore(clockStack,badge);head.classList.add("has-radio-flip-clock");update(true);clock.classList.add("pr-clock-ready");world.classList.add("pr-clock-ready");
 document.addEventListener("visibilitychange",()=>{clearTimeout(timer);if(!document.hidden)update(true);});
 })();
 </script>
